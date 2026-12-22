@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="白教员的学习平台" />
+  <title>白教员的学习平台 · 客舱安全互动实训课件库</title>
+  <style>
+    :root {
+      --navy: #0f2544;
+      --navy-mid: #173a6b;
+      --blue: #1d6feb;
+      --blue-light: #e8f1fe;
+      --bg: #f2f5fa;
+      --card: #ffffff;
+      --text: #16243b;
+      --muted: #5f708a;
+      --border: #dce4f0;
+      --safe: #0fa968;
+      --safe-bg: #e7f9f1;
+      --warn: #d97706;
+      --warn-bg: #fef5e7;
+      --radius: 20px;
+      --shadow: 0 10px 28px rgba(15, 37, 68, 0.08);
+      --shadow-hover: 0 16px 36px rgba(15, 37, 68, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 顶部导航栏 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: #fff;
+      padding: max(14px, env(safe-area-inset-top)) 20px 14px;
+      box-shadow: 0 4px 18px rgba(15, 37, 68, 0.18);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .brand .subtitle {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 2px;
+    }
+
+    .header-btn {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+
+    .header-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .header-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* 主容器 */
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* 欢迎横幅 */
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, #f4f8ff 100%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+
+    .hero-text h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .hero-text p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--muted);
+      max-width: 620px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 18px;
+      min-width: 112px;
+      text-align: center;
+    }
+
+    .stat-pill .num {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--blue);
+      line-height: 1.1;
+    }
+
+    .stat-pill.soon .num {
+      color: var(--muted);
+    }
+
+    .stat-pill .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* 栏目标题 */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .section-head h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-head .tip {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* 课件卡片网格 */
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 20px;
+    }
+
+    .course-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .course-card.live:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      border-color: #b7d2fc;
+    }
+
+    .course-cover {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, #132c52 0%, #24518a 100%);
+      overflow: hidden;
+    }
+
+    .course-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .course-card.live:hover .course-cover img {
+      transform: scale(1.04);
+    }
+
+    .status-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      backdrop-filter: blur(8px);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-badge.live {
+      background: rgba(15, 169, 104, 0.92);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(15, 169, 104, 0.3);
+    }
+
+    .status-badge.soon {
+      background: rgba(15, 37, 68, 0.08);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .course-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .course-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .course-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--blue-light);
+      color: var(--blue);
+    }
+
+    .course-title {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.35;
+    }
+
+    .course-desc {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .course-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(135deg, var(--blue) 0%, #1659c7 100%);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(29, 111, 235, 0.25);
+      transition: filter 0.18s ease, transform 0.12s ease;
+    }
+
+    .course-cta:hover {
+      filter: brightness(1.06);
+    }
+
+    .course-cta:active {
+      transform: scale(0.98);
+    }
+
+    /* 敬请期待占位卡片 */
+    .course-card.placeholder {
+      background: rgba(255, 255, 255, 0.68);
+      border: 1.5px dashed #c6d3e6;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .placeholder-cover {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, #edf2fa 0%, #e4ecf7 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #7c8ea8;
+    }
+
+    .placeholder-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #d5e0f0;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+    }
+
+    .placeholder-cta {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: #f5f8fc;
+      color: #8293ab;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* 页脚 */
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+      padding: 16px 20px 36px;
+    }
+
+    /* 扫码弹窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 37, 68, 0.62);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 26px 24px 22px;
+      max-width: 390px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(15, 37, 68, 0.35);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #f8fafd;
+      color: var(--navy);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qr-wrap {
+      width: 230px;
+      height: 230px;
+      margin: 14px auto;
+      padding: 12px;
+      border-radius: 18px;
+      border: 2px solid var(--border);
+      background: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .qr-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .url-pill {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      word-break: break-all;
+      margin-bottom: 14px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-mini {
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-mini.primary {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn-mini.secondary {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #f7d6a1;
+    }
+
+    @media (max-width: 640px) {
+      .hero {
+        padding: 20px;
+      }
+      .hero-text h2 {
+        font-size: 19px;
+      }
+      .brand h1 {
+        font-size: 18px;
+      }
+      .course-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">✈️</div>
+        <div>
+          <h1>白教员的学习平台</h1>
+          <div class="subtitle">客舱安全与应急处置 · 互动实训课件库</div>
+        </div>
+      </div>
+      <button class="header-btn" id="openQrBtn" type="button">📱 分享平台</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <h2>欢迎来到白教员的学习平台</h2>
+        <p>这里汇集了专为乘务员课堂与自学打造的 3D 互动实训课件。无需下载安装，手机、iPad 与教室大屏均可直接打开练习。</p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-pill">
+          <div class="num" id="liveCount">1</div>
+          <div class="label">已上线课件</div>
+        </div>
+        <div class="stat-pill soon">
+          <div class="num" id="soonCount">3</div>
+          <div class="label">筹备中</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h3>📚 全部互动课件</h3>
+      <span class="tip">点击已上线卡片即可开始实训</span>
+    </div>
+
+    <section class="course-grid" id="courseGrid"></section>
+  </main>
+
+  <footer>
+    白教员的学习平台 · 持续更新中
+  </footer>
+
+  <!-- 平台分享弹窗 -->
+  <div class="modal-backdrop" id="qrBackdrop" role="dialog" aria-modal="true" aria-label="分享白教员的学习平台">
+    <div class="modal-card">
+      <button class="modal-close" id="closeQrBtn" aria-label="关闭">✕</button>
+      <div style="font-size:18px;font-weight:800;color:var(--navy);">📱 扫码进入白教员的学习平台</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">手机 / iPad 扫码即用 · 后续新课件自动同步</div>
+      <div class="qr-wrap" id="platformQrWrap">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h33v33H0z"/><path stroke="#0f2544" d="M2 2.5h7M10 2.5h8M20 2.5h1M24 2.5h7M2 3.5h1M8 3.5h1M10 3.5h1M12 3.5h2M15 3.5h3M20 3.5h2M24 3.5h1M30 3.5h1M2 4.5h1M4 4.5h3M8 4.5h1M10 4.5h2M14 4.5h3M22 4.5h1M24 4.5h1M26 4.5h3M30 4.5h1M2 5.5h1M4 5.5h3M8 5.5h1M11 5.5h2M16 5.5h2M19 5.5h1M22 5.5h1M24 5.5h1M26 5.5h3M30 5.5h1M2 6.5h1M4 6.5h3M8 6.5h1M10 6.5h1M12 6.5h2M15 6.5h1M17 6.5h1M19 6.5h1M21 6.5h1M24 6.5h1M26 6.5h3M30 6.5h1M2 7.5h1M8 7.5h1M11 7.5h3M15 7.5h2M19 7.5h1M24 7.5h1M30 7.5h1M2 8.5h7M10 8.5h1M12 8.5h1M14 8.5h1M16 8.5h1M18 8.5h1M20 8.5h1M22 8.5h1M24 8.5h7M11 9.5h2M16 9.5h1M20 9.5h1M2 10.5h1M5 10.5h6M12 10.5h2M15 10.5h5M23 10.5h1M26 10.5h1M28 10.5h3M2 11.5h1M4 11.5h3M10 11.5h1M16 11.5h1M19 11.5h5M26 11.5h1M28 11.5h2M4 12.5h2M8 12.5h2M11 12.5h3M16 12.5h1M19 12.5h2M23 12.5h1M28 12.5h1M2 13.5h3M7 13.5h1M12 13.5h2M16 13.5h2M19 13.5h6M26 13.5h2M30 13.5h1M2 14.5h2M5 14.5h5M11 14.5h1M15 14.5h2M21 14.5h1M23 14.5h3M30 14.5h1M3 15.5h3M9 15.5h1M12 15.5h1M22 15.5h9M2 16.5h3M8 16.5h1M10 16.5h1M12 16.5h1M16 16.5h2M21 16.5h3M28 16.5h1M30 16.5h1M2 17.5h1M10 17.5h1M12 17.5h2M15 17.5h2M18 17.5h1M22 17.5h4M28 17.5h1M30 17.5h1M2 18.5h3M6 18.5h1M8 18.5h3M14 18.5h1M17 18.5h1M23 18.5h1M25 18.5h1M27 18.5h1M2 19.5h1M4 19.5h1M6 19.5h2M11 19.5h1M13 19.5h1M19 19.5h3M23 19.5h1M26 19.5h1M28 19.5h2M2 20.5h2M5 20.5h6M12 20.5h5M18 20.5h1M20 20.5h2M23 20.5h1M26 20.5h2M30 20.5h1M2 21.5h3M6 21.5h2M11 21.5h1M13 21.5h3M17 21.5h2M20 21.5h3M27 21.5h2M2 22.5h2M5 22.5h8M15 22.5h1M18 22.5h12M10 23.5h1M12 23.5h4M18 23.5h5M26 23.5h2M2 24.5h7M10 24.5h2M14 24.5h2M17 24.5h2M21 24.5h2M24 24.5h1M26 24.5h2M2 25.5h1M8 25.5h1M10 25.5h1M13 25.5h3M17 25.5h1M19 25.5h2M22 25.5h1M26 25.5h1M29 25.5h1M2 26.5h1M4 26.5h3M8 26.5h1M10 26.5h4M15 26.5h1M18 26.5h1M21 26.5h7M2 27.5h1M4 27.5h3M8 27.5h1M10 27.5h1M12 27.5h1M16 27.5h2M19 27.5h4M29 27.5h1M2 28.5h1M4 28.5h3M8 28.5h1M11 28.5h1M15 28.5h1M17 28.5h1M20 28.5h2M25 28.5h2M28 28.5h3M2 29.5h1M8 29.5h1M11 29.5h2M14 29.5h1M17 29.5h1M21 29.5h1M23 29.5h6M30 29.5h1M2 30.5h7M10 30.5h1M12 30.5h3M16 30.5h1M22 30.5h1"/></svg>
+      </div>
+      </div>
+      <div class="url-pill" id="platformUrlPill">https://ming19850117.github.io/</div>
+      <div class="modal-actions">
+        <button class="btn-mini primary" id="copyPlatformUrlBtn" type="button">📋 复制网址</button>
+        <button class="btn-mini secondary" id="savePlatformQrBtn" type="button">💾 保存二维码</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================================
+    // 课件清单配置区：以后每新增一个课件，只需在下面数组里添加一项即可自动展示
+    // =====================================================================
+    const COURSES = [
+      {
+        id: 'brace-position',
+        status: 'live', // 'live' = 已上线，'soon' = 敬请期待
+        title: '客舱防冲击姿势互动实训',
+        desc: '依据民航局咨询通告 AC-121-FS-131R1 制作，涵盖乘务员 3 类座椅与普通/孕妇/怀抱婴儿旅客，含 3D 细节实训、排雷闯关与口令速查。',
+        cover: './brace-position/assets/crew_fwd_bulk.jpg',
+        href: './brace-position/',
+        tags: ['AC-121-FS-131R1', '6 大情景', '30 张 3D 实景']
+      },
+      {
+        id: 'coming-soon-1',
+        status: 'soon',
+        icon: '🧭',
+        title: '新互动实训课件',
+        desc: '正在策划与打磨中，上线后将直接出现在本平台，敬请期待。'
+      },
+      {
+        id: 'coming-soon-2',
+        status: 'soon',
+        icon: '🛫',
+        title: '新互动实训课件',
+        desc: '更多客舱安全与应急处置实操专题筹备中，敬请期待。'
+      },
+      {
+        id: 'coming-soon-3',
+        status: 'soon',
+        icon: '✨',
+        title: '新互动实训课件',
+        desc: '白教员持续更新更多趣味实训模块，敬请期待。'
+      }
+    ];
+
+    // 渲染课件列表
+    function renderCourses() {
+      const grid = document.getElementById('courseGrid');
+      const liveItems = COURSES.filter((c) => c.status === 'live');
+      const soonItems = COURSES.filter((c) => c.status !== 'live');
+
+      document.getElementById('liveCount').textContent = liveItems.length;
+      document.getElementById('soonCount').textContent = soonItems.length;
+
+      grid.innerHTML = COURSES.map((item) => {
+        if (item.status === 'live') {
+          const tagsHtml = (item.tags || [])
+            .map((t) => `<span class="course-tag">${t}</span>`)
+            .join('');
+          return `
+            <a class="course-card live" href="${item.href}">
+              <div class="course-cover">
+                <img src="${item.cover}" alt="${item.title}" loading="lazy" />
+                <span class="status-badge live">● 已上线</span>
+              </div>
+              <div class="course-body">
+                <div class="course-tags">${tagsHtml}</div>
+                <h4 class="course-title">${item.title}</h4>
+                <p class="course-desc">${item.desc}</p>
+                <span class="course-cta">🚀 进入互动实训</span>
+              </div>
+            </a>
+          `;
+        }
+
+        return `
+          <div class="course-card placeholder" aria-disabled="true">
+            <div class="placeholder-cover">
+              <span class="status-badge soon">敬请期待</span>
+              <div class="placeholder-icon">${item.icon || '📚'}</div>
+              <div style="font-size:12px;font-weight:700;">COMING SOON</div>
+            </div>
+            <div class="course-body">
+              <h4 class="course-title" style="color:#536682;">${item.title}</h4>
+              <p class="course-desc">${item.desc}</p>
+              <div class="placeholder-cta">⏳ 敬请期待</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    renderCourses();
+
+    // 分享弹窗逻辑
+    const PLATFORM_PUBLIC_URL = 'https://ming19850117.github.io/';
+
+    const qrBackdrop = document.getElementById('qrBackdrop');
+    const urlPill = document.getElementById('platformUrlPill');
+    urlPill.textContent = PLATFORM_PUBLIC_URL;
+
+    document.getElementById('openQrBtn').addEventListener('click', () => {
+      qrBackdrop.classList.add('open');
+    });
+    document.getElementById('closeQrBtn').addEventListener('click', () => {
+      qrBackdrop.classList.remove('open');
+    });
+    qrBackdrop.addEventListener('click', (e) => {
+      if (e.target === qrBackdrop) qrBackdrop.classList.remove('open');
+    });
+
+    document.getElementById('copyPlatformUrlBtn').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const text = urlPill.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = '✅ 已复制网址';
+      } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        btn.textContent = '✅ 已复制网址';
+      }
+      setTimeout(() => { btn.textContent = '📋 复制网址'; }, 1800);
+    });
+
+    document.getElementById('savePlatformQrBtn').addEventListener('click', () => {
+      const svgEl = document.querySelector('#platformQrWrap svg');
+      if (!svgEl) {
+        alert('上线后将自动生成高清二维码供下载保存。');
+        return;
+      }
+      const svgStr = new XMLSerializer().serializeToString(svgEl);
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 640;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 640, 640);
+        ctx.drawImage(img, 32, 32, 576, 576);
+        URL.revokeObjectURL(blobUrl);
+        const a = document.createElement('a');
+        a.download = '白教员的学习平台-二维码.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      };
+      img.src = blobUrl;
+    });
+  </script>
+</body>
+</html>

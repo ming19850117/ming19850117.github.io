@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="防冲击实训" />
+  <title>客舱防冲击姿势互动实训 · AC-121-FS-131R1</title>
+  <style>
+    :root {
+      --navy: #0f2544;
+      --navy-soft: #1b3860;
+      --blue: #1d6feb;
+      --blue-light: #e8f1fe;
+      --bg: #f2f5fa;
+      --card: #ffffff;
+      --text: #16243b;
+      --muted: #5f708a;
+      --border: #dce4f0;
+      --safe: #0fa968;
+      --safe-bg: #e7f9f1;
+      --warn: #d97706;
+      --warn-bg: #fef5e7;
+      --danger: #e11d48;
+      --danger-bg: #ffe9ee;
+      --radius: 18px;
+      --shadow: 0 8px 24px rgba(15, 37, 68, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 顶部导航栏 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(135deg, var(--navy) 0%, #173a6b 100%);
+      color: #fff;
+      padding: max(12px, env(safe-area-inset-top)) 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 4px 16px rgba(15, 37, 68, 0.18);
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .back-home-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 7px 12px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.26);
+      color: #fff; text-decoration: none; font-size: 13px; font-weight: 700;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+    .back-home-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .back-home-btn:active { transform: scale(0.96); }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: grid; place-items: center; font-size: 22px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand .subtitle { font-size: 12px; color: rgba(255, 255, 255, 0.78); margin-top: 2px; }
+
+    .nav-tabs {
+      display: flex; background: rgba(255, 255, 255, 0.12);
+      padding: 4px; border-radius: 14px; gap: 4px;
+    }
+    .nav-tab {
+      border: none; background: transparent; color: rgba(255, 255, 255, 0.86);
+      padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 6px;
+    }
+    .nav-tab.active {
+      background: #ffffff; color: var(--navy); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.12);
+      color: #fff; border-radius: 12px; padding: 8px 12px; font-size: 13px;
+      font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+
+    main { max-width: 1320px; margin: 0 auto; padding: 16px 18px 34px; }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.22s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 情景选择条 */
+    .scenario-bar {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .scenario-bar::-webkit-scrollbar { display: none; }
+
+    .scenario-chip {
+      flex: 0 0 auto; border: 2px solid var(--border); background: var(--card);
+      color: var(--text); padding: 10px 15px; border-radius: 14px; font-size: 14px;
+      font-weight: 700; cursor: pointer; transition: all 0.18s ease;
+      display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 2px 6px rgba(15, 37, 68, 0.04);
+    }
+    .scenario-chip .tag {
+      font-size: 11px; padding: 2px 7px; border-radius: 99px;
+      background: #edf2f8; color: var(--muted); font-weight: 700;
+    }
+    .scenario-chip.active {
+      border-color: var(--blue); background: var(--blue-light); color: var(--navy);
+      box-shadow: 0 4px 12px rgba(29, 111, 235, 0.16);
+    }
+    .scenario-chip.active .tag { background: var(--blue); color: #fff; }
+
+    /* iPad 横屏双栏主布局 */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1020px) {
+      .lab-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* 左侧 3D 客舱舞台头部 */
+    .stage-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; background: #fafcff;
+    }
+
+    .direction-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--navy); color: #fff; padding: 6px 12px;
+      border-radius: 99px; font-size: 13px; font-weight: 700;
+    }
+    .direction-arrow { color: #60a5fa; font-weight: 800; letter-spacing: 1px; }
+
+    .stage-quick-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mini-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .mini-btn:active { transform: scale(0.96); }
+    .mini-btn.primary { border-color: #bfdbfe; background: #eff6ff; color: var(--blue); }
+    .mini-btn.warn { border-color: #fde68a; background: #fffbeb; color: #b45309; }
+
+    /* 3D 实景主图 + 交互式引线箭头舞台 */
+    .stage-visual-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #dfe7f2;
+      overflow: hidden;
+    }
+
+    .stage-visual-wrap.shaking {
+      animation: impactShake 0.65s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes impactShake {
+      0% { transform: translate(0, 0); }
+      12% { transform: translate(-14px, 3px); }
+      24% { transform: translate(12px, -3px); }
+      38% { transform: translate(-9px, 2px); }
+      52% { transform: translate(7px, -2px); }
+      68% { transform: translate(-4px, 1px); }
+      84% { transform: translate(2px, 0); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .scene-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.25s ease;
+    }
+
+    .arrow-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+    }
+
+    .callout-group {
+      cursor: pointer;
+    }
+    .callout-group:hover .callout-pill-bg {
+      filter: brightness(0.97);
+    }
+
+    .inertia-banner {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 5;
+      gap: 8px;
+    }
+
+    .hint-pill {
+      background: rgba(15, 37, 68, 0.78);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+    }
+
+    .impact-force-tag {
+      opacity: 0;
+      transform: translateX(-18px);
+      background: var(--danger);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.42);
+      transition: all 0.25s ease;
+    }
+    .impact-force-tag.show { opacity: 1; transform: translateX(0); }
+
+    .impact-shield-banner {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      padding: 6px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+      display: none;
+      white-space: nowrap;
+    }
+    .impact-shield-banner.safe { display: inline-flex; background: rgba(15, 169, 104, 0.94); }
+    .impact-shield-banner.danger { display: inline-flex; background: rgba(225, 29, 72, 0.94); }
+
+    /* 四联高清圆形细节放大图条（始终清晰展示每一处细节放大图！） */
+    .loupe-strip-wrap {
+      padding: 14px 16px;
+      background: #f8fafd;
+      border-top: 1px solid var(--border);
+    }
+
+    .loupe-strip-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .loupe-strip-title small {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .loupe-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .loupe-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .loupe-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+    .loupe-card:active { transform: scale(0.97); }
+    .loupe-card.active {
+      border-color: var(--blue);
+      background: #eff6ff;
+      box-shadow: 0 6px 16px rgba(29, 111, 235, 0.16);
+    }
+    .loupe-card.state-ok {
+      border-color: var(--safe);
+      background: var(--safe-bg);
+    }
+    .loupe-card.state-err {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .loupe-num {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      z-index: 2;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+    .loupe-card.active .loupe-num { background: var(--blue); }
+    .loupe-card.state-ok .loupe-num { background: var(--safe); }
+    .loupe-card.state-err .loupe-num { background: var(--danger); }
+
+    .loupe-circle {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 4px 12px rgba(15, 37, 68, 0.18), 0 0 0 2px var(--border);
+      overflow: hidden;
+      position: relative;
+      background-color: #dbe6f5;
+      background-repeat: no-repeat;
+    }
+    .loupe-card.active .loupe-circle {
+      box-shadow: 0 4px 14px rgba(29, 111, 235, 0.28), 0 0 0 2.5px var(--blue);
+    }
+    .loupe-card.state-ok .loupe-circle {
+      box-shadow: 0 4px 14px rgba(15, 169, 104, 0.28), 0 0 0 2.5px var(--safe);
+    }
+    .loupe-card.state-err .loupe-circle {
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35), 0 0 0 3px var(--danger);
+    }
+
+    .loupe-circle img.dedicated-closeup {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.12);
+      display: block;
+    }
+
+    .loupe-hazard-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, rgba(225,29,72,0.12) 25%, rgba(225,29,72,0.52) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      animation: injuryPulse 0.85s infinite ease-in-out;
+    }
+
+    .loupe-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.25;
+    }
+    .loupe-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 舞台底部冲击按钮 */
+    .stage-footer {
+      padding: 13px 16px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .status-summary { font-size: 13px; color: var(--muted); line-height: 1.48; flex: 1; min-width: 180px; }
+
+    .impact-btn {
+      border: none;
+      background: linear-gradient(135deg, #ef4444 0%, #e11d48 100%);
+      color: #fff;
+      padding: 13px 22px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(225, 29, 72, 0.3);
+      display: inline-flex; align-items: center; gap: 7px;
+      transition: transform 0.15s;
+    }
+    .impact-btn:active { transform: scale(0.96); }
+    .impact-btn.reset-mode {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+      box-shadow: 0 8px 20px rgba(29, 111, 235, 0.25);
+    }
+
+    /* 右侧：当前部位超大放大镜 + 选项控制 + 诊断 */
+    .panel-body { padding: 16px 18px; }
+
+    .focus-loupe-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      border-radius: 16px;
+      background: #f5f8fd;
+      border: 1.5px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .focus-loupe-banner.err {
+      background: var(--danger-bg);
+      border-color: #fda4af;
+    }
+    .focus-loupe-banner.ok {
+      background: var(--safe-bg);
+      border-color: #6ee7b7;
+    }
+
+    .focus-circle {
+      width: 112px;
+      height: 112px;
+      flex: 0 0 112px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      box-shadow: 0 6px 16px rgba(15, 37, 68, 0.2), 0 0 0 2px var(--blue);
+      overflow: hidden;
+      position: relative;
+      background-color: #dbe6f5;
+      background-repeat: no-repeat;
+      cursor: zoom-in;
+      transition: transform 0.16s;
+    }
+    .focus-circle:active { transform: scale(0.96); }
+    .focus-zoom-hint {
+      display: inline-flex; align-items: center; gap: 4px;
+      margin-top: 6px; padding: 3px 9px; border-radius: 99px;
+      background: #e8f1ff; color: var(--blue); font-size: 11px; font-weight: 700;
+      cursor: pointer; border: 1px solid #bfdbfe;
+    }
+    .focus-loupe-banner.err .focus-zoom-hint { background: #ffe4e6; color: var(--danger); border-color: #fda4af; }
+    .photo-modal-box {
+      width: min(86vw, 440px); aspect-ratio: 1 / 1; margin: 12px auto 14px;
+      border-radius: 20px; overflow: hidden; border: 3px solid var(--border);
+      background: #dbe6f5; box-shadow: 0 12px 30px rgba(15, 37, 68, 0.18); position: relative;
+    }
+    .photo-modal-box.err { border-color: var(--danger); }
+    .photo-modal-box.ok { border-color: var(--safe); }
+    .photo-modal-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .focus-loupe-banner.err .focus-circle {
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.3), 0 0 0 3px var(--danger);
+    }
+    .focus-loupe-banner.ok .focus-circle {
+      box-shadow: 0 6px 16px rgba(15, 169, 104, 0.28), 0 0 0 3px var(--safe);
+    }
+    .focus-circle img.dedicated-closeup {
+      width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); display: block;
+    }
+
+    .focus-meta { flex: 1; min-width: 0; }
+    .focus-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px;
+      background: var(--navy); color: #fff; margin-bottom: 6px;
+    }
+    .focus-loupe-banner.err .focus-tag { background: var(--danger); }
+    .focus-loupe-banner.ok .focus-tag { background: var(--safe); }
+    .focus-title { font-size: 16px; font-weight: 800; color: var(--navy); margin: 0 0 4px; }
+    .focus-tip { font-size: 12px; color: var(--muted); line-height: 1.45; margin: 0; }
+
+    .part-title {
+      font-size: 14px; font-weight: 800; margin: 0 0 10px;
+      display: flex; align-items: center; justify-content: space-between; color: var(--navy);
+    }
+    .part-title small { font-size: 12px; font-weight: 500; color: var(--muted); }
+
+    .option-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .pose-option {
+      width: 100%; text-align: left; border: 2px solid var(--border); background: #fff;
+      border-radius: 14px; padding: 12px 13px; cursor: pointer; transition: all 0.16s ease;
+      display: flex; align-items: flex-start; gap: 11px;
+    }
+    .pose-option:active { transform: scale(0.985); }
+    .pose-option .radio {
+      width: 22px; height: 22px; border-radius: 50%; border: 2px solid #cbd5e1;
+      flex: 0 0 22px; margin-top: 1px; display: grid; place-items: center;
+      font-size: 12px; font-weight: 800; color: #fff;
+    }
+    .pose-option.selected { border-color: var(--blue); background: #f5f9ff; }
+    .pose-option.selected .radio { border-color: var(--blue); background: var(--blue); }
+    .pose-option.result-safe { border-color: var(--safe); background: var(--safe-bg); }
+    .pose-option.result-safe .radio { border-color: var(--safe); background: var(--safe); }
+    .pose-option.result-danger { border-color: var(--danger); background: var(--danger-bg); }
+    .pose-option.result-danger .radio { border-color: var(--danger); background: var(--danger); }
+
+    .pose-option-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.35; }
+    .pose-option-desc { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+    /* 冲击结果诊断卡 */
+    .result-box {
+      margin-top: 14px; border-radius: 16px; padding: 14px 15px;
+      border: 2px solid transparent; display: none;
+    }
+    .result-box.show { display: block; animation: fadeIn 0.25s ease; }
+    .result-box.safe { background: var(--safe-bg); border-color: #6ee7b7; }
+    .result-box.danger { background: var(--danger-bg); border-color: #fda4af; }
+
+    .result-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .result-title { font-size: 15px; font-weight: 800; }
+    .result-box.safe .result-title { color: #065f46; }
+    .result-box.danger .result-title { color: #9f1239; }
+    .score-pill { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 800; color: #fff; }
+    .result-box.safe .score-pill { background: var(--safe); }
+    .result-box.danger .score-pill { background: var(--danger); }
+
+    .consequence-list { display: flex; flex-direction: column; gap: 8px; }
+    .consequence-item {
+      background: rgba(255, 255, 255, 0.88); border-radius: 12px; padding: 10px 12px;
+      font-size: 13px; line-height: 1.5; border-left: 4px solid var(--danger);
+    }
+    .result-box.safe .consequence-item { border-left-color: var(--safe); }
+    .consequence-item strong { display: block; margin-bottom: 2px; color: var(--navy); }
+    .ref-code {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px;
+      border-radius: 6px; background: #e2e8f0; color: var(--navy); margin-left: 6px;
+    }
+
+    /* ============ 模式二：排雷闯关 ============ */
+    .quiz-shell { max-width: 920px; margin: 0 auto; }
+    .quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .progress-wrap { flex: 1; min-width: 220px; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .progress-bar { height: 10px; background: #dbe4f0; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue), #38bdf8); border-radius: 99px; transition: width 0.3s ease; }
+
+    .quiz-card { padding: 20px; }
+    .quiz-badge {
+      display: inline-flex; align-items: center; gap: 6px; background: var(--blue-light);
+      color: var(--blue); padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 800; margin-bottom: 10px;
+    }
+    .quiz-q { font-size: 18px; font-weight: 800; line-height: 1.45; margin: 0 0 14px; color: var(--navy); }
+
+    .quiz-visual {
+      position: relative; border-radius: 16px; overflow: hidden;
+      border: 1.5px solid var(--border); margin-bottom: 16px;
+      max-width: 560px; margin-left: auto; margin-right: auto;
+      aspect-ratio: 16 / 9; background: #dfe7f2;
+    }
+    .quiz-visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 680px) { .quiz-options { grid-template-columns: 1fr; } }
+
+    .quiz-opt-btn {
+      border: 2px solid var(--border); background: #fff; border-radius: 14px; padding: 14px 15px;
+      text-align: left; font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer;
+      transition: all 0.16s; display: flex; gap: 10px; align-items: flex-start; line-height: 1.45;
+    }
+    .quiz-opt-btn:hover { border-color: #93c5fd; }
+    .quiz-opt-btn .letter {
+      width: 26px; height: 26px; border-radius: 8px; background: #edf2f7; color: var(--navy);
+      display: grid; place-items: center; font-weight: 800; flex: 0 0 26px;
+    }
+    .quiz-opt-btn.correct { border-color: var(--safe); background: var(--safe-bg); }
+    .quiz-opt-btn.correct .letter { background: var(--safe); color: #fff; }
+    .quiz-opt-btn.wrong { border-color: var(--danger); background: var(--danger-bg); }
+    .quiz-opt-btn.wrong .letter { background: var(--danger); color: #fff; }
+
+    .quiz-explain {
+      margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: #f8fafd;
+      border: 1px solid var(--border); display: none; font-size: 14px; line-height: 1.6;
+    }
+    .quiz-explain.show { display: block; animation: fadeIn 0.2s ease; }
+    .quiz-footer { margin-top: 14px; display: flex; justify-content: flex-end; }
+    .big-btn {
+      border: none; background: var(--blue); color: #fff; padding: 12px 24px;
+      border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(29, 111, 235, 0.24);
+    }
+
+    /* ============ 模式三：速查与口令节拍器 ============ */
+    .ref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 900px) { .ref-grid { grid-template-columns: 1fr; } }
+    .ref-section { padding: 18px 20px; }
+    .ref-section h2 { margin: 0 0 12px; font-size: 17px; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .compare-table th, .compare-table td { border: 1px solid var(--border); padding: 10px; text-align: left; vertical-align: top; line-height: 1.45; }
+    .compare-table th { background: #f1f5fb; color: var(--navy); font-weight: 700; }
+    .danger-text { color: var(--danger); font-weight: 700; }
+    .safe-text { color: var(--safe); font-weight: 700; }
+
+    .metronome-stage {
+      background: linear-gradient(135deg, #0f2544 0%, #1c3d6e 100%);
+      color: #fff; border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 14px;
+    }
+    .pulse-ring {
+      width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 14px;
+      background: rgba(255, 255, 255, 0.14); border: 3px solid rgba(255, 255, 255, 0.35);
+      display: grid; place-items: center; font-size: 28px; font-weight: 900;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .pulse-ring.beat { transform: scale(1.18); background: rgba(239, 68, 68, 0.85); border-color: #fecdd3; box-shadow: 0 0 28px rgba(239, 68, 68, 0.6); }
+    .cmd-display { font-size: 23px; font-weight: 900; margin-bottom: 6px; }
+    .cmd-display-en { font-size: 15px; font-weight: 700; color: #93c5fd; }
+
+    .metronome-controls { display: flex; flex-direction: column; gap: 12px; }
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .input-row { grid-template-columns: 1fr; } }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .field input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border); font-size: 14px; user-select: text; -webkit-user-select: text; }
+    .slider-row { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 700; color: var(--navy); }
+    .slider-row input[type="range"] { flex: 1; accent-color: var(--blue); }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .info-pill { background: #f1f5fb; border: 1px solid var(--border); padding: 6px 11px; border-radius: 10px; font-size: 12px; color: var(--navy); font-weight: 600; }
+
+    @keyframes injuryPulse {
+      0%, 100% { opacity: 0.96; transform: scale(1); }
+      50% { opacity: 0.52; transform: scale(1.14); }
+    }
+    .pulse-dot { transform-box: fill-box; transform-origin: center; animation: injuryPulse 0.9s infinite ease-in-out; }
+
+    /* 课堂扫码二维码弹窗 */
+    .qr-modal-backdrop {
+      position: fixed; inset: 0; z-index: 100; background: rgba(15, 37, 68, 0.65);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .qr-modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
+    .qr-modal {
+      background: #fff; border-radius: 24px; padding: 26px 24px 22px; max-width: 400px;
+      width: 100%; text-align: center; box-shadow: 0 24px 60px rgba(15, 37, 68, 0.35); position: relative;
+    }
+    .qr-close-btn {
+      position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid var(--border); background: #f8fafd; color: var(--navy); font-size: 16px; font-weight: 800; cursor: pointer;
+    }
+    .qr-box {
+      width: 248px; height: 248px; margin: 14px auto; padding: 12px; border-radius: 18px;
+      border: 2px solid var(--border); background: #fff; box-shadow: 0 6px 18px rgba(15, 37, 68, 0.08);
+    }
+    .qr-box svg { width: 100%; height: 100%; display: block; }
+    .qr-url-pill {
+      display: inline-block; background: #eff6ff; color: var(--blue); border: 1px solid #bfdbfe;
+      padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      word-break: break-all; margin-bottom: 14px; user-select: text; -webkit-user-select: text;
+    }
+    .qr-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back-home-btn" href="../" title="返回白教员的学习平台">← 平台首页</a>
+      <div class="brand-icon">✈️</div>
+      <div>
+        <h1>客舱防冲击姿势互动实训</h1>
+        <div class="subtitle">依据民航局咨询通告 AC-121-FS-131R1 附录 5-2 第 4 节</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="lab">🧍 3D 细节实训</button>
+      <button class="nav-tab" data-tab="quiz">🎯 排雷闯关</button>
+      <button class="nav-tab" data-tab="ref">📋 规章速查与口令</button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="qrModalBtn" title="课堂扫码二维码">📱 课堂扫码</button>
+      <button class="icon-btn" id="soundToggleBtn" title="开关音效">🔊 音效开</button>
+    </div>
+  </header>
+
+  <!-- 课堂扫码二维码弹窗 -->
+  <div class="qr-modal-backdrop" id="qrModalBackdrop" role="dialog" aria-modal="true" aria-label="课堂扫码二维码">
+    <div class="qr-modal">
+      <button class="qr-close-btn" id="qrCloseBtn" aria-label="关闭">✕</button>
+      <div style="font-size:18px;font-weight:800;color:var(--navy);">📱 学员 iPad / 手机扫码即玩</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">无需下载安装 · 永久固定网址 · 改版自动同步</div>
+      <div class="qr-box" id="qrSvgWrap">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h37v37H0z"/><path stroke="#0f2544" d="M2 2.5h7M10 2.5h1M12 2.5h1M14 2.5h1M16 2.5h5M23 2.5h4M28 2.5h7M2 3.5h1M8 3.5h1M13 3.5h2M18 3.5h2M21 3.5h4M28 3.5h1M34 3.5h1M2 4.5h1M4 4.5h3M8 4.5h1M13 4.5h1M15 4.5h1M17 4.5h2M21 4.5h5M28 4.5h1M30 4.5h3M34 4.5h1M2 5.5h1M4 5.5h3M8 5.5h1M10 5.5h1M16 5.5h1M19 5.5h4M24 5.5h2M28 5.5h1M30 5.5h3M34 5.5h1M2 6.5h1M4 6.5h3M8 6.5h1M10 6.5h2M14 6.5h1M16 6.5h1M20 6.5h4M25 6.5h1M28 6.5h1M30 6.5h3M34 6.5h1M2 7.5h1M8 7.5h1M10 7.5h1M13 7.5h2M18 7.5h2M21 7.5h1M28 7.5h1M34 7.5h1M2 8.5h7M10 8.5h1M12 8.5h1M14 8.5h1M16 8.5h1M18 8.5h1M20 8.5h1M22 8.5h1M24 8.5h1M26 8.5h1M28 8.5h7M10 9.5h5M16 9.5h5M23 9.5h1M26 9.5h1M2 10.5h1M6 10.5h1M8 10.5h3M12 10.5h1M16 10.5h1M19 10.5h1M21 10.5h3M25 10.5h1M27 10.5h5M34 10.5h1M4 11.5h2M7 11.5h1M14 11.5h5M20 11.5h1M22 11.5h6M31 11.5h3M2 12.5h1M6 12.5h1M8 12.5h4M17 12.5h3M22 12.5h1M25 12.5h4M31 12.5h1M33 12.5h1M2 13.5h1M4 13.5h1M6 13.5h2M9 13.5h3M13 13.5h2M16 13.5h1M19 13.5h5M26 13.5h3M34 13.5h1M2 14.5h2M5 14.5h1M8 14.5h4M13 14.5h1M15 14.5h3M20 14.5h3M26 14.5h1M28 14.5h1M30 14.5h2M33 14.5h2M2 15.5h4M10 15.5h1M13 15.5h2M18 15.5h2M21 15.5h1M23 15.5h1M25 15.5h1M29 15.5h1M32 15.5h1M2 16.5h1M5 16.5h1M7 16.5h4M15 16.5h2M18 16.5h2M21 16.5h1M23 16.5h8M33 16.5h1M3 17.5h2M6 17.5h2M11 17.5h4M16 17.5h1M19 17.5h7M27 17.5h4M2 18.5h2M7 18.5h6M16 18.5h2M19 18.5h1M23 18.5h1M25 18.5h2M28 18.5h1M30 18.5h1M33 18.5h1M2 19.5h1M4 19.5h1M6 19.5h1M9 19.5h3M13 19.5h1M16 19.5h2M19 19.5h1M22 19.5h4M27 19.5h1M31 19.5h2M4 20.5h1M8 20.5h2M15 20.5h4M20 20.5h1M22 20.5h1M25 20.5h1M29 20.5h1M31 20.5h1M33 20.5h1M6 21.5h1M10 21.5h2M15 21.5h1M18 21.5h1M24 21.5h1M26 21.5h4M34 21.5h1M5 22.5h2M8 22.5h1M10 22.5h1M12 22.5h3M16 22.5h1M18 22.5h1M21 22.5h1M24 22.5h3M28 22.5h4M33 22.5h2M2 23.5h1M4 23.5h1M9 23.5h1M11 23.5h2M14 23.5h1M16 23.5h1M20 23.5h3M25 23.5h1M27 23.5h1M29 23.5h1M32 23.5h2M4 24.5h2M8 24.5h3M12 24.5h3M17 24.5h1M19 24.5h2M22 24.5h2M25 24.5h1M27 24.5h2M30 24.5h1M32 24.5h2M5 25.5h1M10 25.5h1M12 25.5h2M15 25.5h1M17 25.5h3M23 25.5h1M25 25.5h3M34 25.5h1M2 26.5h2M5 26.5h1M7 26.5h2M11 26.5h1M14 26.5h3M19 26.5h1M21 26.5h1M23 26.5h1M26 26.5h5M10 27.5h1M12 27.5h3M16 27.5h3M20 27.5h1M22 27.5h1M24 27.5h1M26 27.5h1M30 27.5h1M32 27.5h2M2 28.5h7M10 28.5h1M16 28.5h2M19 28.5h1M22 28.5h3M26 28.5h1M28 28.5h1M30 28.5h2M33 28.5h1M2 29.5h1M8 29.5h1M12 29.5h1M14 29.5h1M16 29.5h2M19 29.5h2M23 29.5h1M26 29.5h1M30 29.5h1M33 29.5h2M2 30.5h1M4 30.5h3M8 30.5h1M10 30.5h4M15 30.5h2M20 30.5h3M26 30.5h6M2 31.5h1M4 31.5h3M8 31.5h1M11 31.5h3M15 31.5h1M18 31.5h2M21 31.5h1M24 31.5h3M28 31.5h6M2 32.5h1M4 32.5h3M8 32.5h1M12 32.5h1M14 32.5h1M18 32.5h2M21 32.5h1M23 32.5h4M28 32.5h3M2 33.5h1M8 33.5h1M11 33.5h2M14 33.5h1M16 33.5h1M19 33.5h1M21 33.5h4M26 33.5h1M28 33.5h1M31 33.5h1M2 34.5h7M10 34.5h2M14 34.5h1M16 34.5h4M23 34.5h1M25 34.5h2M28 34.5h1M34 34.5h1"/></svg>
+      </div>
+      <div class="qr-url-pill">https://ming19850117.github.io/brace-position/</div>
+      <div class="qr-actions">
+        <button class="mini-btn primary" id="copyUrlBtn" style="padding:11px;">📋 复制网址</button>
+        <button class="mini-btn warn" id="downloadQrBtn" style="padding:11px;">💾 保存二维码图</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D 细节大图弹窗（课堂投屏/iPad点击查看高清特写） -->
+  <div class="qr-modal-backdrop" id="photoModalBackdrop" role="dialog" aria-modal="true" aria-label="动作细节高清大图">
+    <div class="qr-modal" style="max-width:490px;padding:22px 22px 20px;">
+      <button class="qr-close-btn" id="photoCloseBtn" aria-label="关闭">✕</button>
+      <div id="photoModalTag" class="focus-tag" style="margin-bottom:4px;"></div>
+      <div id="photoModalTitle" style="font-size:17px;font-weight:800;color:var(--navy);line-height:1.35;"></div>
+      <div class="photo-modal-box" id="photoModalBox"></div>
+      <div id="photoModalDesc" style="font-size:13px;color:var(--text);line-height:1.55;text-align:left;background:#f8fafd;border:1px solid var(--border);border-radius:12px;padding:10px 12px;"></div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ==================== 模式一：3D 细节实训 ==================== -->
+    <section id="view-lab" class="view active">
+      <div class="scenario-bar" id="scenarioBar"></div>
+
+      <div class="lab-grid">
+        <!-- 左侧：3D 实景舞台 + 引线箭头 + 4联高清细节放大图 -->
+        <div class="card">
+          <div class="stage-header">
+            <div class="direction-badge">
+              <span>✈ 机头方向（前进与惯性方向）</span>
+              <span class="direction-arrow">➔➔</span>
+            </div>
+            <div class="stage-quick-btns">
+              <button class="mini-btn warn" id="randomErrorBtn">🎲 随机出题（考考我）</button>
+              <button class="mini-btn primary" id="showStandardBtn">✅ 恢复标准姿势</button>
+            </div>
+          </div>
+
+          <div class="stage-visual-wrap" id="stageWrap">
+            <div class="inertia-banner">
+              <span class="hint-pill">👆 点击箭头或下方 4 处细节放大图切换部位</span>
+              <span class="impact-force-tag" id="impactForceTag">⚡ 紧急迫降减速 · 惯性向机头冲击 ➔</span>
+            </div>
+            <img id="scenePhoto" class="scene-photo" alt="3D 防冲击姿势实景图示" />
+            <div id="customSceneWrap" style="display:none;width:100%;height:100%;"></div>
+            <svg id="arrowOverlay" class="arrow-overlay" viewBox="0 0 1000 562" preserveAspectRatio="none"></svg>
+            <div class="impact-shield-banner" id="impactBanner"></div>
+          </div>
+
+          <!-- 4 联高清圆形细节放大图（与画面箭头编号一一对应） -->
+          <div class="loupe-strip-wrap">
+            <div class="loupe-strip-title">
+              <span>🔍 关键部位 3D 细节放大图（与上图箭头编号一一对应）</span>
+              <small>点击任意放大图在右侧核对或模拟错误后果</small>
+            </div>
+            <div class="loupe-grid" id="loupeGrid"></div>
+          </div>
+
+          <div class="stage-footer">
+            <div class="status-summary" id="stageSummary"></div>
+            <button class="impact-btn" id="impactTestBtn">⚡ 触发冲击测试</button>
+          </div>
+        </div>
+
+        <!-- 右侧：当前部位超大细节放大镜 + 选项选择 + 冲击后果诊断 -->
+        <div class="card">
+          <div class="panel-body">
+            <div class="focus-loupe-banner" id="focusBanner">
+              <div class="focus-circle" id="focusCircle" title="点击查看高清大图"></div>
+              <div class="focus-meta">
+                <span class="focus-tag" id="focusTag"></span>
+                <h3 class="focus-title" id="focusTitle"></h3>
+                <p class="focus-tip" id="focusTip"></p>
+                <button type="button" class="focus-zoom-hint" id="focusZoomBtn">🔍 点击查看高清大图</button>
+              </div>
+            </div>
+
+            <h3 class="part-title" id="partTitle"></h3>
+            <div class="option-list" id="optionList"></div>
+
+            <!-- 冲击结果诊断卡 -->
+            <div class="result-box" id="resultBox">
+              <div class="result-header">
+                <div class="result-title" id="resultTitle"></div>
+                <span class="score-pill" id="resultBadge"></span>
+              </div>
+              <div class="consequence-list" id="consequenceList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模式二：排雷闯关 ==================== -->
+    <section id="view-quiz" class="view">
+      <div class="quiz-shell">
+        <div class="quiz-top">
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span id="quizProgressText">第 1 / 9 题</span>
+              <span id="quizScoreText">当前得分：0</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="quizProgressFill" style="width: 11%"></div>
+            </div>
+          </div>
+          <button class="mini-btn primary" id="restartQuizBtn">🔄 重新开始闯关</button>
+        </div>
+        <div class="card quiz-card" id="quizCard"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 模式三：规章速查与口令节拍器 ==================== -->
+    <section id="view-ref" class="view">
+      <div class="ref-grid">
+        <div class="card ref-section">
+          <h2>👩‍✈️ 客舱乘务员防冲击姿势速查（4.2）</h2>
+          <p style="font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.5;">
+            通用前提（4.2.1）：紧急情况下就座后<strong>不应持有 PED 或任何其他设备</strong>，持续关注客舱，直到飞机完全停稳。（注：依据 5.7.3，滑行至下机期间不应穿高跟鞋。）
+          </p>
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th style="width:20%;">部位</th>
+                <th style="width:40%;">面向机头方向（4.2.2）</th>
+                <th style="width:40%;">面向机尾方向（4.2.3）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>背部与安全带</strong></td>
+                <td>上、下背部紧靠靠背；安全腰带在臀部低位系紧且不扭曲，肩带系紧，锁扣定位正确</td>
+                <td>上、下背部紧靠靠背；安全腰带在臀部低位系紧且不扭曲，肩带系紧，锁扣定位正确</td>
+              </tr>
+              <tr>
+                <td><strong>头部与颈部</strong></td>
+                <td><span class="safe-text">下颏置于胸部</span>（减少向前剧烈摆动）</td>
+                <td><span class="safe-text">向后倾斜，头部紧靠靠背或头枕</span>（消除后撞间隙）</td>
+              </tr>
+              <tr>
+                <td><strong>手臂与手</strong></td>
+                <td><span class="safe-text">双手放在大腿上</span></td>
+                <td><span class="safe-text">胸前交叉手臂</span>（<span class="danger-text">不要握住肩带</span>）</td>
+              </tr>
+              <tr>
+                <td><strong>腿与脚</strong></td>
+                <td>腿脚略分开；<br>• 无舱壁：尽可能伸展腿，脚平放地板；<br>• 有舱壁：脚平放地板，脚尖碰舱壁（<span class="danger-text">不要踩舱壁</span>）</td>
+                <td>腿脚略分开；脚平放地板；<span class="safe-text">保持膝盖弯曲 90 度</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2 style="margin-top:20px;">🧳 特殊旅客要点速查（4.4 – 4.6）</h2>
+          <table class="compare-table">
+            <tbody>
+              <tr>
+                <td style="width:24%;"><strong>怀抱婴儿旅客（仅带腰带前向座椅）</strong></td>
+                <td>(A) 婴儿<span class="safe-text">直立坐着（背部垂直），面向成人</span>；(B) 成人<span class="safe-text">一只手臂环绕婴儿躯干，另一只手臂支撑婴儿头部</span>；(C) 成人尽可能向前倾斜，<span class="safe-text">头顶牢牢靠在前面座椅靠背上</span>，使婴儿保持在成人与前排座椅靠背之间的空间内；(D) <span class="danger-text">不应将婴儿放在成人膝盖上（水平位置）</span>，以免横向移动时婴儿头部撞击扶手或机身壁。（低密度座椅够不到前座时也应尽可能前倾并保持上述双臂抱姿）</td>
+              </tr>
+              <tr>
+                <td><strong>孕妇 / 受限旅客（4.5）</strong></td>
+                <td>紧靠靠背；安全带系在<span class="safe-text">腹部以下低处</span>且不扭曲；尽量宽分开腿向前弯；<span class="safe-text">两手交叠放头后（不要交叉手指）</span>肘部缩紧，或放小腿两侧；脚平放略向后倾。</td>
+              </tr>
+              <tr>
+                <td><strong>残疾人（4.6）</strong></td>
+                <td>可用安全带或骨科定位装置等约束系统；随行人员应采取自己的防冲击姿势，<span class="danger-text">撤离前不得因帮助残疾人而改变姿势</span>。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card ref-section">
+          <h2>📢 防冲击指令节奏训练器（4.7）</h2>
+          <p style="font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.5;">
+            通常由飞行机组先发指令，客舱机组用喊叫指令补充直至飞机停稳。要求：<strong>大声、镇定、自信、简洁、重复一定次数并保持节奏和一致性</strong>。
+          </p>
+
+          <div class="metronome-stage">
+            <div class="pulse-ring" id="pulseRing">📣</div>
+            <div class="cmd-display" id="cmdDisplayCn">防冲击姿势！弯腰低头！</div>
+            <div class="cmd-display-en" id="cmdDisplayEn">BRACE! BRACE! HEADS DOWN!</div>
+          </div>
+
+          <div class="metronome-controls">
+            <div class="input-row">
+              <div class="field">
+                <label for="cnCmdInput">中文口令（可改为本公司手册原文）</label>
+                <input id="cnCmdInput" type="text" value="防冲击姿势！弯腰低头！" />
+              </div>
+              <div class="field">
+                <label for="enCmdInput">英文口令（可改为本公司手册原文）</label>
+                <input id="enCmdInput" type="text" value="BRACE! BRACE! HEADS DOWN!" />
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <span>节奏间隔</span>
+              <input id="tempoSlider" type="range" min="1.2" max="3.0" step="0.2" value="1.8" />
+              <span id="tempoLabel">每 1.8 秒</span>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="big-btn" id="metroToggleBtn" style="flex:1;">▶️ 开始节奏提示</button>
+              <button class="mini-btn primary" id="speakDemoBtn">🗣️ 语音朗读一遍</button>
+            </div>
+            <div style="font-size:12px;color:var(--muted);">
+              * 提示：自定义修改后的公司标准口令会自动保存在本台 iPad 浏览器中。
+            </div>
+          </div>
+
+          <h2 style="margin-top:20px;">⛔ 旅客 6 大致命禁忌（4.3.1(9)-(10)）</h2>
+          <div class="pill-list">
+            <span class="info-pill">❌ 头部后仰 → 颈部/喉部受伤</span>
+            <span class="info-pill">❌ 头搁在交叉前臂 → 前臂断裂</span>
+            <span class="info-pill">❌ 头靠在手上 → 双手和手指断裂</span>
+            <span class="info-pill">❌ 直立坐姿 → 头部二次撞击</span>
+            <span class="info-pill">❌ 手脚伸出按压前方 → 骨折/关节伤</span>
+            <span class="info-pill">❌ 用身体护邻座 → 双方受伤风险增加</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. 音效模块
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (type === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(580, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.05);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.start(now); osc.stop(now + 0.06);
+      } else if (type === 'impact') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(38, now + 0.28);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.start(now); osc.stop(now + 0.3);
+      } else if (type === 'safe') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.09);
+        osc.frequency.setValueAtTime(783.99, now + 0.18);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.start(now); osc.stop(now + 0.42);
+      } else if (type === 'danger') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.setValueAtTime(175, now + 0.12);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        osc.start(now); osc.stop(now + 0.34);
+      } else if (type === 'beat') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now); osc.stop(now + 0.08);
+      }
+    }
+
+    document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.currentTarget.textContent = soundEnabled ? '🔊 音效开' : '🔇 音效关';
+      if (soundEnabled) playTone('click');
+    });
+
+    // =========================================================================
+    // 2. 6 大核心场景 3D 渲染素材 + 精准箭头坐标 + 局部/专属细节放大图配置
+    //    坐标系：SVG viewBox 1000 x 562（对应 16:9 高清 3D 场景图）
+    // =========================================================================
+    const SCENARIOS = [
+      {
+        id: 'crew_fwd_nobulk',
+        role: 'crew',
+        title: '乘务员 · 面向机头（无舱壁）',
+        shortTag: '4.2.2',
+        image: 'assets/crew_fwd_nobulk.jpg',
+        intro: '面向机头且前方无舱壁。迫降减速时人体因惯性向前甩动，需依靠四点式安全带固定躯干，下颏紧贴胸部，双手平放大腿，双腿伸展脚平放地板。',
+        parts: [
+          {
+            id: 'head', num: '1', label: '头部颈部',
+            anchor: { x: 535, y: 165 }, labelPos: { x: 825, y: 108 },
+            closeup: 'assets/crew_head_closeup.jpg',
+            stdShort: '下颏置于胸部',
+            options: [
+              { id: 'chin_chest', label: '下颏置于胸部（低头收下巴）', desc: '缩小头部前甩空间，保护颈椎', safe: true, principle: '下颏紧贴胸部可有效抑制前向减速时头部剧烈摆动与颈部拉伤。', ref: '4.2.2(3)' },
+              { id: 'upright', label: '抬头直视客舱前方', desc: '保持颈部直立状态', safe: false, injuryTitle: '颈椎挥鞭伤 / 头部剧烈前甩', consequence: '减速瞬间头部未预先贴胸，因惯性猛烈向前甩动并反弹，极易引发严重颈椎扭伤或脑震荡。', ref: '4.1.1 / 4.2.2(3)' },
+              { id: 'tilt_back', label: '头部向后仰靠在头枕上', desc: '颈部呈伸展状态', safe: false, injuryTitle: '颈部与喉部严重拉伤风险', consequence: '面向机头时冲击力将人甩向前方，头后仰会放大头部甩动弧度，显著增加颈部、喉部损伤。', ref: '4.2.2(3)' }
+            ]
+          },
+          {
+            id: 'belt', num: '2', label: '背部与安全带',
+            anchor: { x: 502, y: 305 }, labelPos: { x: 165, y: 175 },
+            closeup: 'assets/crew_harness_closeup.jpg',
+            stdShort: '背部紧靠 · 四点式低位系紧',
+            options: [
+              { id: 'tight_low', label: '上下背部紧靠靠背，腰带低位系紧、肩带贴合不扭曲', desc: '锁扣按制造商说明正确定位', safe: true, principle: '低位腰带将冲击力分散到坚固的骨盆上，背部紧靠消除躯干二次撞击。', ref: '4.2.2(1)-(2)' },
+              { id: 'loose_twist', label: '安全带略松弛或有扭曲，腰带滑到腹部', desc: '图舒适未拉紧或未理顺', safe: false, injuryTitle: '身体前滑与腹部内脏挤压伤', consequence: '安全带松弛或扭曲会降低约束效率，腰带偏高直接勒压柔软腹部，引发严重内脏损伤。', ref: '4.2.2(2)' }
+            ]
+          },
+          {
+            id: 'arms', num: '3', label: '手臂与物品',
+            anchor: { x: 576, y: 330 }, labelPos: { x: 825, y: 270 },
+            closeup: 'assets/crew_hands_closeup.jpg',
+            stdShort: '双手平放大腿 · 无 PED',
+            options: [
+              { id: 'hands_lap', label: '双手平放在大腿上（不持任何设备）', desc: '符合前向乘务员标准手位', safe: true, principle: '双手放于大腿上稳定重心，且不携带 PED 避免成为飞溅物。', ref: '4.2.1 / 4.2.2(4)' },
+              { id: 'hold_harness', label: '双手紧握肩带', desc: '感觉抓紧肩带更有安全感', safe: false, injuryTitle: '手臂拉伤及干扰锁扣风险', consequence: '强冲击下肩带瞬间承受极大张力，抓握肩带易致手指/手腕扭伤，甚至妨碍撤离时快速解扣。', ref: '4.2.2(4)' },
+              { id: 'hold_ped', label: '手持 C-EFB 平板 / 手机', desc: '准备随时查看检查单', safe: false, injuryTitle: 'PED 飞脱砸伤客舱乘员', consequence: '规章 4.2.1 明确要求紧急情况下就座后不应持有 PED 或任何其他设备，冲击时设备会高速飞出造成二次伤害。', ref: '4.2.1' }
+            ]
+          },
+          {
+            id: 'legs', num: '4', label: '腿部与脚',
+            anchor: { x: 656, y: 512 }, labelPos: { x: 825, y: 455 },
+            zoom: { x: 64, y: 88, scale: 340 },
+            stdShort: '双腿伸展 · 脚平放地板',
+            options: [
+              { id: 'extend_flat', label: '脚和腿稍微分开，尽可能伸展腿，脚平放地板', desc: '无舱壁前向标准腿位（滑行落地穿平底鞋）', safe: true, principle: '前方无舱壁时充分伸展双腿并平放地板，可避免小腿向后甩撞座椅底座。', ref: '4.2.2(5)-(6)' },
+              { id: 'tuck_back', label: '双脚大幅向后勾在座椅下方', desc: '把腿收在座椅下面', safe: false, injuryTitle: '小腿/踝关节撞击座椅结构骨折', consequence: '无舱壁前向座椅若双脚缩回椅下，冲击摆动易使脚踝或小腿猛撞座椅下方金属支撑件。', ref: '4.2.2(6)' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'crew_fwd_bulk',
+        role: 'crew',
+        title: '乘务员 · 面向机头（有舱壁）',
+        shortTag: '4.2.2(7)',
+        image: 'assets/crew_fwd_bulk.jpg',
+        intro: '面向机头且前方紧邻舱壁。高频易错点：脚平放地板向前伸至脚尖轻触舱壁，但严禁将脚踩到舱壁上！',
+        parts: [
+          {
+            id: 'head', num: '1', label: '头部颈部',
+            anchor: { x: 452, y: 158 }, labelPos: { x: 830, y: 112 },
+            closeup: 'assets/crew_head_closeup.jpg',
+            stdShort: '下颏置于胸部',
+            options: [
+              { id: 'chin_chest', label: '下颏置于胸部（低头收下巴）', desc: '控制头部向前甩动幅度', safe: true, principle: '下颏贴胸可有效避免前向冲击时头部前甩撞击舱壁或引发挥鞭伤。', ref: '4.2.2(3)' },
+              { id: 'upright', label: '抬头直视前方舱壁', desc: '颈部未向下弯曲', safe: false, injuryTitle: '头部前甩撞击与颈椎损伤', consequence: '头部未预先收紧贴胸，冲击瞬间猛烈前甩，面临严重颈椎损伤或二次撞击风险。', ref: '4.2.2(3)' }
+            ]
+          },
+          {
+            id: 'belt', num: '2', label: '背部与安全带',
+            anchor: { x: 425, y: 310 }, labelPos: { x: 150, y: 165 },
+            closeup: 'assets/crew_harness_closeup.jpg',
+            stdShort: '紧靠靠背 · 四点式低位系紧',
+            options: [
+              { id: 'tight_low', label: '上下背部紧靠靠背，低位腰带+肩带系紧不扭曲', desc: '锁扣居中正确定位', safe: true, principle: '紧靠靠背并系紧四点式安全带，将冲击力安全传递至座椅结构。', ref: '4.2.2(1)-(2)' },
+              { id: 'loose_twist', label: '安全带未系紧或肩带滑落', desc: '身体与靠背留有缝隙', safe: false, injuryTitle: '身体前冲撞击舱壁', consequence: '未拉紧安全带会导致躯干大幅前移，增加头部和胸部撞向舱壁的致命风险。', ref: '4.2.2(1)-(2)' }
+            ]
+          },
+          {
+            id: 'arms', num: '3', label: '手臂与物品',
+            anchor: { x: 528, y: 332 }, labelPos: { x: 150, y: 365 },
+            closeup: 'assets/crew_hands_closeup.jpg',
+            stdShort: '双手放大腿 · 不撑舱壁',
+            options: [
+              { id: 'hands_lap', label: '双手放在大腿上（不持设备）', desc: '标准前向乘务员手部姿势', safe: true, principle: '双手安放于大腿，避免前伸撑壁导致上肢受力折断。', ref: '4.2.1 / 4.2.2(4)' },
+              { id: 'push_wall', label: '伸直双臂死撑前方舱壁', desc: '试图用手顶住舱壁缓冲', safe: false, injuryTitle: '双臂骨折与肩肘关节脱位', consequence: '高 G 冲击远超上肢承受极限，伸臂顶压舱壁会瞬间造成上肢骨折，导致无法打开应急舱门！', ref: '4.2.2(4) / 4.3.1(10)' },
+              { id: 'hold_ped', label: '手持对讲机或 PED 平板', desc: '紧急情况仍拿在手里', safe: false, injuryTitle: '设备脱手飞溅伤人', consequence: '严禁手持 PED 或任何设备，冲击时设备脱手反弹撞击舱壁极易伤及本人与旅客。', ref: '4.2.1' }
+            ]
+          },
+          {
+            id: 'legs', num: '4', label: '脚尖与舱壁',
+            anchor: { x: 668, y: 506 }, labelPos: { x: 840, y: 445 },
+            closeup: 'assets/crew_feet_bulk_closeup.jpg',
+            stdShort: '脚平放 · 脚尖碰壁不踩壁',
+            options: [
+              { id: 'toe_touch_wall', label: '脚和腿稍微分开，脚平放地板，向前直到脚尖碰到舱壁', desc: '关键红线：不要将脚踩到舱壁上！', safe: true, principle: '脚平放地板且脚尖轻触舱壁，可预先消除脚部向前撞击舱壁的加速度空间。', ref: '4.2.2(5),(7)' },
+              { id: 'step_on_wall', label: '双脚抬起直接踩在舱壁上蹬住', desc: '以为踩住舱壁更稳', safe: false, injuryTitle: '下肢与膝髋关节挤压骨折', consequence: '规章 4.2.2(7) 明确禁止将脚踩到舱壁上！冲击时纵向压力经脚底直传膝髋关节，极易导致严重骨折或脱位。', ref: '4.2.2(7)' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'crew_aft',
+        role: 'crew',
+        title: '乘务员 · 面向机尾',
+        shortTag: '4.2.3',
+        image: 'assets/crew_aft.jpg?v=2',
+        intro: '面向机尾方向（背对机头、正对客舱旅客）。迫降减速时人体被惯性压向椅背！头部必须向后紧靠头枕，手臂胸前交叉不握肩带，膝盖弯曲 90°。',
+        parts: [
+          {
+            id: 'head', num: '1', label: '头部紧靠头枕',
+            anchor: { x: 705, y: 215 }, labelPos: { x: 430, y: 120 },
+            zoom: { x: 70, y: 38, scale: 340 },
+            stdShort: '向后倾斜紧靠靠背/头枕',
+            options: [
+              { id: 'head_back_rest', label: '向后倾斜，头部紧靠靠背或头枕', desc: '面向机尾标准头位', safe: true, principle: '后向座椅在冲击时靠椅背承托全身，预先将后脑贴紧头枕可彻底消除二次撞击。', ref: '4.2.3(3)' },
+              { id: 'chin_chest_wrong', label: '低头将下颏置于胸部（套用前向动作）', desc: '最常见的方向混淆错误！', safe: false, injuryTitle: '后脑猛撞头枕 · 脑震荡/颈椎重伤', consequence: '面向机尾时冲击惯性将人推向椅背！如果低头使后脑离开头枕，冲击瞬间头部会向后猛砸头枕！', ref: '4.1.2 / 4.2.3(3)' }
+            ]
+          },
+          {
+            id: 'arms', num: '2', label: '胸前交叉手臂',
+            anchor: { x: 675, y: 308 }, labelPos: { x: 415, y: 230 },
+            zoom: { x: 68, y: 55, scale: 360 },
+            stdShort: '胸前交叉 · 切勿握住肩带',
+            options: [
+              { id: 'cross_chest', label: '胸前交叉手臂（不要握住肩带，不持设备）', desc: '面向机尾标准手位', safe: true, principle: '双臂交叉抱胸防止冲击时手臂甩动撞击客舱设施，且不干扰安全带锁扣。', ref: '4.2.1 / 4.2.3(4)' },
+              { id: 'hold_harness', label: '双手紧紧握住肩带', desc: '下意识抓住胸前肩带', safe: false, injuryTitle: '手腕拉伤及锁扣解脱受阻', consequence: '4.2.3(4) 明确提示“不要握住肩带”！冲击瞬间肩带绷紧易绞伤手部，并可能妨碍迅速解扣。', ref: '4.2.3(4)' },
+              { id: 'hold_ped', label: '手拿客舱平板（PED）', desc: '未将设备收好', safe: false, injuryTitle: '设备砸向自己面部/胸部', consequence: '面向机尾时惯性指向自己胸口方向，手持 PED 会在冲击瞬间直接狠狠拍向面部或胸口！', ref: '4.2.1' }
+            ]
+          },
+          {
+            id: 'belt', num: '3', label: '背部与安全带',
+            anchor: { x: 702, y: 372 }, labelPos: { x: 878, y: 315 },
+            zoom: { x: 69, y: 66, scale: 340 },
+            stdShort: '上下背部紧靠 · 锁扣居中',
+            options: [
+              { id: 'tight_low', label: '上下背部紧靠靠背，低位腰带+肩带系紧不扭曲', desc: '锁扣正确定位', safe: true, principle: '背部紧贴靠背承受主冲击，四点式安全带防止后续反弹回甩。', ref: '4.2.3(1)-(2)' },
+              { id: 'lean_fwd', label: '身体前倾离开椅背 / 安全带松弛', desc: '背部与座椅之间有明显空隙', safe: false, injuryTitle: '脊柱与背部剧烈二次撞击', consequence: '背部与椅背间存在空隙时，冲击瞬间躯干向椅背猛烈加速撞击，极易引发胸腰椎压缩性骨折。', ref: '4.2.3(1)-(2)' }
+            ]
+          },
+          {
+            id: 'legs', num: '4', label: '膝盖 90° 与双脚',
+            anchor: { x: 602, y: 472 }, labelPos: { x: 415, y: 472 },
+            zoom: { x: 60, y: 82, scale: 310 },
+            stdShort: '脚平放地板 · 膝盖弯曲 90°',
+            options: [
+              { id: 'knee_90', label: '脚和腿稍微分开，脚平放地板，膝盖弯曲 90 度', desc: '面向机尾标准腿位', safe: true, principle: '双脚平放地板、膝盖呈 90° 可让下肢保持稳定，防止连续冲击反弹时腿部失控甩动。', ref: '4.2.3(5)-(7)' },
+              { id: 'extend_legs', label: '双腿向前大幅伸直（套用前向动作）', desc: '小腿斜向前方伸出', safe: false, injuryTitle: '下肢反弹甩动与过道受阻风险', consequence: '后向座椅伸直双腿会降低下肢支撑稳定性，在二次反弹中更易受伤，且妨碍过道空间。', ref: '4.2.3(7)' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'pax_std',
+        title: '普通旅客 · 前向座椅（紧凑间距）',
+        shortTag: '4.3.1',
+        image: 'assets/pax_std.jpg',
+        intro: '紧凑经济舱前向旅客座椅（仅腰带式安全带）。重点掌握 4.3.1(9)-(10) 的 6 大高危禁忌，学会一眼识别并纠正旅客危险习惯动作！',
+        parts: [
+          {
+            id: 'head', num: '1', label: '头抵前排椅背',
+            anchor: { x: 604, y: 175 }, labelPos: { x: 840, y: 112 },
+            closeup: 'assets/pax_head_closeup.jpg',
+            stdShort: '下巴贴胸 · 额头直抵椅背',
+            options: [
+              { id: 'bend_head_rest', label: '下巴紧贴胸部，向前弯曲，头抵前排椅背', desc: '预先抵住碰撞表面（标准）', safe: true, principle: '通过前弯并把头预先抵在前排椅背上，从根本上消除头部二次撞击加速距离。', ref: '4.1.2 / 4.3.1(3)-(5)' },
+              { id: 'upright', label: '保持直立坐姿不弯腰', desc: '以为系了安全带坐直就行', safe: false, injuryTitle: '严重头部二次撞击伤', consequence: '仅靠腰带约束时，直立坐姿会导致上半身向前折叠，头部高速猛撞紧凑的前排椅背！', ref: '4.3.1(10)' },
+              { id: 'tilt_back', label: '弯腰但抬头后仰（颈部伸展）', desc: '眼睛往前看，下巴没有贴胸', safe: false, injuryTitle: '颈部、喉部严重受伤风险', consequence: '4.3.1(9) 明确指出：旅客应避免头部向后倾斜，颈部应向前弯曲以减少颈部和喉部受伤。', ref: '4.3.1(9)' },
+              { id: 'shield_neighbor', label: '歪身用身体去保护邻座旅客', desc: '试图帮旁边亲友稳住身体', safe: false, injuryTitle: '双方受伤风险同时倍增', consequence: '4.3.1(10) 明确禁止用身体保护邻座或协助他人保持支撑位置，这会增加双方受伤风险。', ref: '4.3.1(10)' }
+            ]
+          },
+          {
+            id: 'belt', num: '2', label: '腰带式安全带',
+            anchor: { x: 370, y: 336 }, labelPos: { x: 145, y: 336 },
+            closeup: 'assets/pax_belt_closeup.jpg',
+            stdShort: '低位系紧 · 不可扭曲',
+            options: [
+              { id: 'tight_low', label: '紧靠靠背，安全带系紧且不扭曲', desc: '防止向前滑动', safe: true, principle: '贴紧骨盆系紧安全带可有效限制躯干前滑，防止膝盖与骨盆猛撞前座下方。', ref: '4.3.1(1)-(2)' },
+              { id: 'loose_twist', label: '安全带松松垮垮或打结扭曲', desc: '没有拉紧多余织带', safe: false, injuryTitle: '向前滑动导致严重二次撞击', consequence: '安全带未系紧会使身体大幅前滑，不仅加重头胸部撞击，扭曲织带还会局部勒伤软组织。', ref: '4.3.1(2)' }
+            ]
+          },
+          {
+            id: 'arms', num: '3', label: '手臂与手位',
+            anchor: { x: 520, y: 425 }, labelPos: { x: 840, y: 300 },
+            closeup: 'assets/pax_shins_closeup.jpg',
+            stdShort: '抱住小腿 / 放头顶（不垫头）',
+            options: [
+              { id: 'hands_top_or_legs', label: '双手放头顶 / 抱住小腿（或放小腿两侧）', desc: '抱住小腿可提供更稳定的位置', safe: true, principle: '双手置于头顶或抱住小腿，既稳定身体又不把手/前臂置于头部与椅背的撞击夹层之间。', ref: '4.3.1(6)' },
+              { id: 'head_on_forearms', label: '把头搁在交叉的前臂上', desc: '常见误区：以为前臂能当垫子', safe: false, injuryTitle: '前臂断裂风险（工程与医学专家警示）', consequence: '4.3.1(9) 明确指出：旅客不应把头搁在交叉的前臂上，冲击时头部重压会使前臂直接断裂！', ref: '4.3.1(9)' },
+              { id: 'head_on_hands', label: '把头靠在双手上（手垫在额头前）', desc: '用手掌垫在头与椅背之间', safe: false, injuryTitle: '双手和手指断裂风险', consequence: '4.3.1(9) 明确指出：旅客不应把头靠在手上，强烈挤压会导致双手和手指断裂，丧失自救能力！', ref: '4.3.1(9)' },
+              { id: 'push_front', label: '伸直胳膊死死按压前排椅背', desc: '想靠臂力撑住自己', safe: false, injuryTitle: '手臂骨折与关节损伤', consequence: '4.3.1(10) 明确禁止伸出胳膊按压面前表面，瞬间冲击力足以折断上肢骨骼。', ref: '4.3.1(10)' }
+            ]
+          },
+          {
+            id: 'legs', num: '4', label: '双脚位置',
+            anchor: { x: 552, y: 496 }, labelPos: { x: 840, y: 458 },
+            closeup: 'assets/pax_shins_closeup.jpg',
+            stdShort: '双脚平放地板尽量向后',
+            options: [
+              { id: 'feet_back', label: '双脚平放在地板上，尽量向后收', desc: '标准旅客腿位（防止撞前座下梁）', safe: true, principle: '双脚尽量向后平放地板，可大幅减少冲击时小腿向前摆动撞击前排座椅底部横梁骨折的风险。', ref: '4.3.1(7)' },
+              { id: 'legs_push_front', label: '伸直双腿顶住前排座椅下方', desc: '用脚蹬住前座支撑', safe: false, injuryTitle: '下肢骨折与卡滞受困风险', consequence: '4.3.1(10) 明确禁止伸腿按压前方表面，碰撞变形极易造成下肢骨折甚至双脚卡死在前座下方！', ref: '4.3.1(10)' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'pax_pregnant',
+        title: '特殊旅客 · 孕妇 / 受限旅客',
+        shortTag: '4.5',
+        image: 'assets/pax_pregnant.jpg',
+        intro: '适用于孕妇、身体受限或受空间限制的旅客（4.5，医学与工程专家建议）。重点关注安全带绕在腹部以下低位、双腿宽分开以及两手交叠放头后不交叉手指！',
+        parts: [
+          {
+            id: 'belt', num: '1', label: '安全带低位',
+            anchor: { x: 465, y: 326 }, labelPos: { x: 155, y: 340 },
+            zoom: { x: 45, y: 58, scale: 350 },
+            stdShort: '系在腹部以下低处并系紧',
+            options: [
+              { id: 'below_belly', label: '安全带系在腹部以下低处并系紧，不扭曲', desc: '避开隆起腹部，压于骨盆下方', safe: true, principle: '安全带系在腹部以下低处并拉紧，由骨盆承受减速载荷，最大限度保护腹部与胎儿。', ref: '4.5(2)' },
+              { id: 'across_belly', label: '安全带横跨在腹部正中', desc: '直接勒在肚子上', safe: false, injuryTitle: '腹部与胎儿严重挤压伤风险', consequence: '迫降瞬间安全带承受数倍体重拉力，若横跨腹部正中，极易造成严重腹部钝挫伤及胎儿危险！', ref: '4.5(2)' }
+            ]
+          },
+          {
+            id: 'arms', num: '2', label: '头后交叠双手',
+            anchor: { x: 496, y: 134 }, labelPos: { x: 155, y: 125 },
+            zoom: { x: 51, y: 24, scale: 340 },
+            stdShort: '两手交叠放头后 · 不交叉手指',
+            options: [
+              { id: 'overlap_hands', label: '两手交叠放头后（不交叉手指），肘部缩紧（或放小腿两侧）', desc: '关键细节：交叠手掌，不要十指交叉！', safe: true, principle: '两手交叠放于头后并缩紧肘部，既能保护头部，又避免冲击挤压时手指互相绞断。', ref: '4.5(4)' },
+              { id: 'interlock_fingers', label: '十指交叉紧扣在后脑勺', desc: '看起来差不多，其实有隐患', safe: false, injuryTitle: '手指挤压骨折 / 关节扭伤风险', consequence: '4.5(4) 专门强调“两手交叠，不要交叉手指”！冲击瞬间手指互相挤压极易骨折，影响逃生。', ref: '4.5(4)' },
+              { id: 'push_front', label: '伸直双臂顶住前排座椅', desc: '用手撑住前方', safe: false, injuryTitle: '上肢骨折与肩肘脱位', consequence: '伸直手臂抵住前方表面会在高冲击下导致双臂骨折。', ref: '4.3.1(10)' }
+            ]
+          },
+          {
+            id: 'head', num: '3', label: '分腿与前弯',
+            anchor: { x: 545, y: 175 }, labelPos: { x: 835, y: 135 },
+            zoom: { x: 52, y: 34, scale: 290 },
+            stdShort: '宽分开腿 · 向前弯尽量靠前座',
+            options: [
+              { id: 'wide_bend', label: '紧靠靠背，尽可能宽分开腿，身体向前弯尽量靠前座', desc: '为腹部留出空间的同时减少摆动', safe: true, principle: '尽量宽分开双腿可避免大腿挤压腹部，身体向前弯曲靠向前座可减少二次撞击。', ref: '4.5(1),(3)' },
+              { id: 'upright_closed', label: '双腿并拢、身体直立坐好', desc: '担心弯腰压到肚子而保持直立', safe: false, injuryTitle: '头部剧烈前甩撞击前排椅背', consequence: '直立坐姿在冲击瞬间仍会被猛烈折向前方，头部与上身高速撞击前排座椅，危险更大。', ref: '4.5(3) / 4.3.1(10)' }
+            ]
+          },
+          {
+            id: 'legs', num: '4', label: '脚部位置',
+            anchor: { x: 562, y: 505 }, labelPos: { x: 835, y: 460 },
+            zoom: { x: 55, y: 88, scale: 320 },
+            stdShort: '脚平放地板 · 小腿略向后倾',
+            options: [
+              { id: 'feet_flat_back', label: '脚平放地板，腿后部稍微向后倾斜', desc: '稳定下肢减少撞击', safe: true, principle: '双脚平放地面并略向后收，能减少小腿前甩撞击前排座椅底部结构。', ref: '4.5(6)' },
+              { id: 'legs_push_front', label: '双腿前伸蹬住前排座椅', desc: '伸直双腿用力顶前座', safe: false, injuryTitle: '下肢挤压骨折与卡滞风险', consequence: '腿部伸直顶住前座在冲击瞬间极易引发骨折，并导致下肢受卡延误撤离。', ref: '4.5(6) / 4.3.1(10)' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'pax_infant',
+        role: 'infant',
+        title: '特殊旅客 · 怀抱婴儿（仅腰带）',
+        shortTag: '应急程序',
+        image: 'assets/pax_infant_lap.jpg',
+        intro: '仅带腰带的前向座椅怀抱婴儿标准姿势：婴儿直立面向成人、成人一臂环躯干一臂撑头部、尽可能前倾将头顶牢牢靠在前排椅背上，严禁将婴儿水平横放膝盖上！（低密度座椅够不到前座时同样尽可能前倾并保持双臂保护姿势）',
+        parts: [
+          {
+            id: 'baby_pos', num: '1', label: '婴儿坐姿与朝向',
+            anchor: { x: 522, y: 260 }, labelPos: { x: 165, y: 165 },
+            zoom: { x: 52, y: 47, scale: 350 },
+            stdShort: '直立坐着（背部垂直）面向成人',
+            options: [
+              { id: 'upright_facing_adult', label: '婴儿直立坐着（背部处于垂直位置），面向成人', desc: '使婴儿稳妥保持在成人与前排座椅靠背之间的保护空间内', safe: true, principle: '婴儿背部垂直、面向成人直立坐姿，可被成人躯干与前排座椅靠背形成的安全空间稳妥护住。', ref: '怀抱婴儿(A)' },
+              { id: 'horizontal_lap', label: '将婴儿放在成人膝盖上（水平横抱位置）', desc: '常见误区：以为横抱着更舒服', safe: false, injuryTitle: '横向移动时婴儿头部撞击扶手或机身壁', consequence: '明确禁止将婴儿放在成人膝盖上（水平位置），否则在飞机横向移动或剧烈颠簸冲击过程中，婴儿头部极易猛撞扶手或机身壁！', ref: '怀抱婴儿(D)' },
+              { id: 'facing_forward', label: '让婴儿背对成人、面向前方坐着', desc: '婴儿朝前看，背部贴着成人胸口', safe: false, injuryTitle: '婴儿头颈前甩撞击前排椅背风险', consequence: '婴儿面向前方时无法形成成人怀抱保护空间，迫降急减速瞬间婴儿头颈会直接甩撞前排座椅靠背！', ref: '怀抱婴儿(A)' }
+            ]
+          },
+          {
+            id: 'arms', num: '2', label: '双臂环抱与护头',
+            anchor: { x: 548, y: 290 }, labelPos: { x: 835, y: 285 },
+            zoom: { x: 52, y: 50, scale: 330 },
+            stdShort: '一臂环绕躯干 · 一臂支撑头部',
+            options: [
+              { id: 'one_torso_one_head', label: '一只手臂环绕婴儿躯干，另一只手臂支撑婴儿头部', desc: '同时固定躯干并托护脆弱头颈', safe: true, principle: '一只手臂环绕躯干防滑脱，另一只手臂专门支撑婴儿头部，在冲击中有效减少婴儿头颈晃动受伤。', ref: '怀抱婴儿(B)' },
+              { id: 'no_head_support', label: '仅托住婴儿躯干，未用另一只手支撑婴儿头部', desc: '忽视婴儿头颈部支撑', safe: false, injuryTitle: '婴儿头颈部剧烈甩动损伤风险', consequence: '婴儿头部占比大、颈部承托力弱，缺少另一只手臂稳固支撑头部会在冲击瞬间引发严重颈椎与颅脑伤害！', ref: '怀抱婴儿(B)' },
+              { id: 'shared_belt', label: '将婴儿塞进成人同一根腰部安全带内系紧', desc: '高危禁忌：成人与婴儿共用同一根安全带', safe: false, injuryTitle: '婴儿致命挤压伤风险', consequence: '严禁将婴儿系在成人同一根腰带内！冲击瞬间成人的巨大前冲动能会通过同一根腰带直接把婴儿活生生挤压在躯干与织带之间！', ref: '安全约束禁忌' }
+            ]
+          },
+          {
+            id: 'head', num: '3', label: '成人前倾抵前座',
+            anchor: { x: 578, y: 150 }, labelPos: { x: 835, y: 120 },
+            zoom: { x: 56, y: 27, scale: 320 },
+            stdShort: '尽可能前倾 · 头顶牢牢靠前座',
+            options: [
+              { id: 'lean_head_rest', label: '成人尽可能向前倾斜，头顶牢牢靠在前面的座椅靠背上', desc: '离前面座位越近越好，形成婴儿保护空间', safe: true, principle: '成人尽可能前倾并将头顶牢牢抵在前排椅背上，一方面消除自身二次撞击，另一方面把婴儿安全保护在成人与前排椅背之间的空间内。', ref: '怀抱婴儿(C)' },
+              { id: 'upright', label: '成人保持直立坐姿不向前倾斜', desc: '担心压到婴儿而坐直身体', safe: false, injuryTitle: '成人二次撞击失能 & 婴儿失去保护空间', consequence: '成人坐直不仅会在冲击时向前猛甩撞伤头部，还会导致婴儿暴露在无缓冲空间中，极易压伤或脱手！', ref: '怀抱婴儿(C)' }
+            ]
+          },
+          {
+            id: 'legs', num: '4', label: '腰带与双脚',
+            anchor: { x: 585, y: 502 }, labelPos: { x: 835, y: 460 },
+            zoom: { x: 56, y: 88, scale: 320 },
+            stdShort: '腰带低位系紧 · 双脚平放向后',
+            options: [
+              { id: 'feet_back', label: '成人腰带在臀部低位系紧不扭曲，双脚平放地板尽量向后', desc: '稳固重心、防止下肢骨折卡滞', safe: true, principle: '成人低位系紧腰带不扭曲、双脚平放地板尽量向后收，能有效固定下身并保障落地后迅速抱婴儿撤离。', ref: '前向座椅通用要求' },
+              { id: 'legs_push_front', label: '双腿前伸用力顶住前排座椅下方', desc: '用脚蹬住前座支撑', safe: false, injuryTitle: '下肢骨折与卡滞受困风险', consequence: '伸腿顶压前排座椅在冲击时极易造成下肢骨折或双脚卡死，严重延误抱婴儿逃生的黄金时间！', ref: '4.3.1(10)' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. 状态与辅助函数
+    // =========================================================================
+    let currentScenarioIndex = 0;
+    let currentPartIndex = 0;
+    let selections = {};
+    let isTested = false;
+
+    function initSelections() {
+      SCENARIOS.forEach((sc) => {
+        selections[sc.id] = {};
+        sc.parts.forEach((p) => { selections[sc.id][p.id] = p.options[0].id; });
+      });
+      // 默认第一个场景带 1 个常见错误方便立刻体验“调姿+冲击测试”
+      selections['crew_fwd_nobulk'].head = 'upright';
+    }
+
+    function getCurrentScenario() { return SCENARIOS[currentScenarioIndex]; }
+
+    function evaluateScenario(sc, selMap) {
+      const errors = [], passes = [];
+      sc.parts.forEach((part) => {
+        const opt = part.options.find((o) => o.id === selMap[part.id]) || part.options[0];
+        if (opt.safe) passes.push({ part, opt });
+        else errors.push({ part, opt });
+      });
+      return { errors, passes, allSafe: errors.length === 0 };
+    }
+
+    // 3D 高清错误动作特写照片映射表（支持 "场景ID:选项ID" 或 "角色:选项ID"）
+    const WRONG_PHOTO_MAP = {
+      // 乘务员（全部 11 张 100% 补齐，覆盖 16 个乘务员错误选项）
+      'crew:upright': { src: 'assets/err_crew_head_upright.jpg', badge: '❌ 抬头未收下颏' },
+      'crew:tilt_back': { src: 'assets/err_crew_head_tilt_back.jpg', badge: '❌ 仰头颈部伸展' },
+      'crew:loose_twist': { src: 'assets/err_crew_belt_loose.jpg', badge: '❌ 安全带松扭' },
+      'crew:hold_harness': { src: 'assets/err_crew_hold_harness.jpg', badge: '❌ 禁止握肩带' },
+      'crew:hold_ped': { src: 'assets/err_crew_ped.jpg', badge: '❌ 禁止持 PED' },
+      'crew_fwd_nobulk:tuck_back': { src: 'assets/err_crew_tuck_back.jpg', badge: '❌ 双脚勾椅下' },
+      'crew_fwd_bulk:push_wall': { src: 'assets/err_crew_push_wall.jpg', badge: '❌ 撑壁易骨折' },
+      'crew_fwd_bulk:step_on_wall': { src: 'assets/err_crew_step_wall.jpg', badge: '❌ 严禁踩舱壁' },
+      'crew_aft:chin_chest_wrong': { src: 'assets/err_crew_aft_chin_chest.jpg', badge: '❌ 后脑离头枕' },
+      'crew_aft:lean_fwd': { src: 'assets/err_crew_aft_lean_fwd.jpg', badge: '❌ 前倾离椅背' },
+      'crew_aft:extend_legs': { src: 'assets/err_crew_aft_extend_legs.jpg', badge: '❌ 腿伸直未90°' },
+      // 普通旅客（全部 8 张 100% 补齐）
+      'pax_std:upright': { src: 'assets/err_pax_upright.jpg', badge: '❌ 直立不弯腰' },
+      'pax_std:tilt_back': { src: 'assets/err_pax_tilt_back.jpg', badge: '❌ 抬头伤颈喉' },
+      'pax_std:shield_neighbor': { src: 'assets/err_pax_shield_neighbor.jpg', badge: '❌ 禁止护邻座' },
+      'pax_std:loose_twist': { src: 'assets/err_pax_belt_loose.jpg', badge: '❌ 腰带松垮扭曲' },
+      'pax_std:head_on_forearms': { src: 'assets/err_pax_head_forearms.jpg', badge: '❌ 垫前臂易断裂' },
+      'pax_std:head_on_hands': { src: 'assets/err_pax_head_hands.jpg', badge: '❌ 垫双手易断裂' },
+      'pax_std:push_front': { src: 'assets/err_pax_push_front.jpg', badge: '❌ 撑前座易骨折' },
+      'pax_std:legs_push_front': { src: 'assets/err_pax_legs_push.jpg', badge: '❌ 蹬前座易骨折' },
+      // 孕妇旅客（全部 5 张 100% 补齐）
+      'pax_pregnant:across_belly': { src: 'assets/err_preg_belt_belly.jpg', badge: '❌ 勒腹部正中' },
+      'pax_pregnant:interlock_fingers': { src: 'assets/err_preg_interlock_fingers.jpg', badge: '❌ 禁止交叉手指' },
+      'pax_pregnant:push_front': { src: 'assets/err_preg_push_front.jpg', badge: '❌ 撑前座易骨折' },
+      'pax_pregnant:upright_closed': { src: 'assets/err_preg_upright_closed.jpg', badge: '❌ 并腿直立危险' },
+      'pax_pregnant:legs_push_front': { src: 'assets/err_preg_legs_push.jpg', badge: '❌ 蹬前座易骨折' },
+      // 怀抱婴儿旅客（全部 6 张 100% 补齐）
+      'pax_infant:horizontal_lap': { src: 'assets/err_infant_horizontal_lap.jpg', badge: '❌ 严禁水平横放' },
+      'pax_infant:facing_forward': { src: 'assets/err_infant_facing_fwd.jpg', badge: '❌ 禁止背对成人' },
+      'pax_infant:no_head_support': { src: 'assets/err_infant_no_head_support.jpg', badge: '❌ 未支撑婴儿头颈' },
+      'pax_infant:shared_belt': { src: 'assets/err_infant_shared_belt.jpg', badge: '❌ 严禁共用腰带' },
+      'pax_infant:upright': { src: 'assets/err_infant_upright.jpg', badge: '❌ 坐直未前倾保护' },
+      'pax_infant:legs_push_front': { src: 'assets/err_infant_legs_push.jpg', badge: '❌ 蹬前座易骨折' }
+    };
+
+    function getWrongPhotoInfo(sc, opt) {
+      if (!opt || opt.safe) return null;
+      const roleKey = sc.role || sc.id;
+      return WRONG_PHOTO_MAP[`${sc.id}:${opt.id}`] || WRONG_PHOTO_MAP[`${roleKey}:${opt.id}`] || WRONG_PHOTO_MAP[opt.id] || null;
+    }
+
+    // 根据当前错误选项绘制高对比度「错误动作特写放大图」（优先展示 3D 高清实拍级特写！）
+    function renderWrongPoseCloseupSVG(sc, part, opt, tested) {
+      const photo = getWrongPhotoInfo(sc, opt);
+      if (photo) {
+        return `
+          <div style="position:relative;width:100%;height:100%;">
+            <img src="${photo.src}" alt="${opt.label}" style="width:100%;height:100%;object-fit:cover;display:block;"/>
+            <div style="position:absolute;inset:0;background:radial-gradient(circle,transparent 50%,rgba(225,29,72,${tested ? '0.52' : '0.38'}) 100%);pointer-events:none;"></div>
+            <div style="position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:#e11d48;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.28);">${photo.badge}</div>
+          </div>
+        `;
+      }
+      const oid = opt.id;
+      const pulse = tested ? 'pulse-dot' : '';
+      const bg = `
+        <rect width="160" height="160" fill="#fff1f2"/>
+        <circle cx="80" cy="80" r="76" fill="none" stroke="#fda4af" stroke-width="4" stroke-dasharray="6 4"/>
+      `;
+      let art = '';
+      let badgeText = '错误动作';
+
+      if (oid === 'step_on_wall') {
+        badgeText = '严禁踩壁';
+        art = `
+          <rect x="116" y="10" width="24" height="140" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+          <line x1="12" y1="138" x2="148" y2="138" stroke="#94a3b8" stroke-width="4"/>
+          <path d="M 18 52 L 64 78 L 106 72" fill="none" stroke="#eab895" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M 102 58 L 116 58 L 116 88 L 100 84 Z" fill="#181c22"/>
+          <path d="M 104 92 L 70 86" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/>
+          <polygon points="62,84 74,78 72,92" fill="#e11d48"/>
+          <text x="80" y="42" font-size="22" text-anchor="middle" class="${pulse}">💥</text>
+        `;
+      } else if (oid === 'tuck_back') {
+        badgeText = '脚勾椅下';
+        art = `
+          <rect x="26" y="34" width="62" height="18" rx="6" fill="#4b6f99"/>
+          <line x1="36" y1="52" x2="36" y2="136" stroke="#475569" stroke-width="7"/>
+          <line x1="12" y1="136" x2="148" y2="136" stroke="#94a3b8" stroke-width="4"/>
+          <path d="M 78 52 L 102 72 L 56 122" fill="none" stroke="#eab895" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="52" cy="126" rx="14" ry="7" fill="#181c22"/>
+          <text x="48" y="106" font-size="22" text-anchor="middle" class="${pulse}">💥</text>
+        `;
+      } else if (oid === 'hold_harness') {
+        badgeText = '禁止握肩带';
+        art = `
+          <rect x="34" y="24" width="92" height="114" rx="22" fill="#1f345e"/>
+          <line x1="56" y1="24" x2="72" y2="128" stroke="#f97316" stroke-width="14"/>
+          <line x1="104" y1="24" x2="88" y2="128" stroke="#f97316" stroke-width="14"/>
+          <rect x="66" y="114" width="28" height="18" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+          <circle cx="62" cy="78" r="14" fill="#f6c7a7" stroke="#c88a65" stroke-width="2"/>
+          <circle cx="98" cy="78" r="14" fill="#f6c7a7" stroke="#c88a65" stroke-width="2"/>
+          <path d="M 48 64 L 112 94 M 112 64 L 48 94" stroke="#e11d48" stroke-width="6" stroke-linecap="round" class="${pulse}"/>
+        `;
+      } else if (oid === 'hold_ped') {
+        return `
+          <div style="position:relative;width:100%;height:100%;">
+            <img src="assets/err_crew_ped.jpg" alt="手持PED错误特写" style="width:100%;height:100%;object-fit:cover;display:block;"/>
+            <div style="position:absolute;inset:0;background:radial-gradient(circle,transparent 48%,rgba(225,29,72,0.45) 100%);pointer-events:none;"></div>
+            <div style="position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:#e11d48;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;white-space:nowrap;">❌ 禁止持PED</div>
+          </div>
+        `;
+      } else if (oid === 'push_wall' || oid === 'push_front') {
+        badgeText = '撑壁易骨折';
+        art = `
+          <rect x="114" y="12" width="24" height="136" rx="6" fill="#7c9bbd" stroke="#4c678a" stroke-width="2"/>
+          <path d="M 16 86 L 106 76" stroke="${sc.role === 'crew' ? '#1f345e' : '#4f88c9'}" stroke-width="18" stroke-linecap="round"/>
+          <ellipse cx="108" cy="76" rx="8" ry="13" fill="#f6c7a7" stroke="#c88a65" stroke-width="1.5"/>
+          <path d="M 60 56 L 68 78 L 58 84 L 72 104" fill="none" stroke="#e11d48" stroke-width="4.5" stroke-linecap="round" class="${pulse}"/>
+          <text x="64" y="48" font-size="20" text-anchor="middle" class="${pulse}">⚡</text>
+        `;
+      } else if (oid === 'upright' || oid === 'upright_closed') {
+        badgeText = '直立二次撞击';
+        art = `
+          <rect x="114" y="20" width="22" height="120" rx="6" fill="#7c9bbd"/>
+          <circle cx="54" cy="64" r="24" fill="#f6c7a7" stroke="#c88a65" stroke-width="2"/>
+          <path d="M 32 56 C 34 36 68 34 76 52 C 62 46 44 48 32 56 Z" fill="#543627"/>
+          <path d="M 48 88 L 44 136" stroke="${sc.role === 'crew' ? '#1f345e' : '#4f88c9'}" stroke-width="28" stroke-linecap="round"/>
+          <path d="M 80 64 Q 98 64 106 74" fill="none" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/>
+          <polygon points="112,80 107,66 97,75" fill="#e11d48"/>
+          <text x="108" y="54" font-size="22" text-anchor="middle" class="${pulse}">💥</text>
+        `;
+      } else if (oid === 'tilt_back') {
+        badgeText = '仰头伤颈喉';
+        art = `
+          <path d="M 46 138 L 56 92" stroke="${sc.role === 'crew' ? '#1f345e' : '#4f88c9'}" stroke-width="28" stroke-linecap="round"/>
+          <g transform="translate(68, 62) rotate(-32)">
+            <circle cx="0" cy="0" r="23" fill="#f6c7a7" stroke="#c88a65" stroke-width="2"/>
+            <path d="M -22 -4 C -18 -24 14 -24 20 -8 C 8 -14 -10 -12 -22 -4 Z" fill="#543627"/>
+          </g>
+          <path d="M 76 86 Q 92 92 84 106" fill="none" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/>
+          <text x="104" y="96" font-size="22" text-anchor="middle" class="${pulse}">💥</text>
+        `;
+      } else if (oid === 'chin_chest_wrong') {
+        badgeText = '后脑离头枕';
+        art = `
+          <rect x="108" y="18" width="26" height="124" rx="8" fill="#4b6f99"/>
+          <g transform="translate(56, 74) rotate(-28)">
+            <circle cx="0" cy="0" r="23" fill="#f6c7a7" stroke="#c88a65" stroke-width="2"/>
+            <path d="M 22 -4 C 18 -24 -14 -24 -20 -8 C -8 -14 10 -12 22 -4 Z" fill="#543627"/>
+          </g>
+          <path d="M 80 70 L 100 70" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/>
+          <polygon points="106,70 94,63 94,77" fill="#e11d48"/>
+          <text x="94" y="48" font-size="22" text-anchor="middle" class="${pulse}">💥</text>
+        `;
+      } else if (oid === 'loose_twist' || oid === 'lean_fwd') {
+        badgeText = oid === 'lean_fwd' ? '背部留空隙' : '安全带松扭';
+        art = `
+          <rect x="26" y="20" width="22" height="122" rx="7" fill="#4b6f99"/>
+          <path d="M 72 34 L 78 130" stroke="${sc.role === 'crew' ? '#1f345e' : '#4f88c9'}" stroke-width="34" stroke-linecap="round"/>
+          <path d="M 48 92 Q 78 68 112 96" fill="none" stroke="#f59e0b" stroke-width="11" stroke-dasharray="10 5" stroke-linecap="round"/>
+          <text x="58" y="64" font-size="20" text-anchor="middle" class="${pulse}">⚠️</text>
+        `;
+      } else if (oid === 'extend_legs') {
+        badgeText = '非90°易甩伤';
+        art = `
+          <rect x="96" y="42" width="46" height="18" rx="6" fill="#4b6f99"/>
+          <line x1="12" y1="136" x2="148" y2="136" stroke="#94a3b8" stroke-width="4"/>
+          <path d="M 118 60 L 76 74 L 28 126" fill="none" stroke="#eab895" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="24" cy="130" rx="14" ry="7" fill="#181c22"/>
+          <text x="56" y="100" font-size="14" font-weight="800" fill="#e11d48">≠ 90°</text>
+          <text x="82" y="54" font-size="20" text-anchor="middle" class="${pulse}">⚠️</text>
+        `;
+      } else if (oid === 'head_on_forearms') {
+        badgeText = '前臂断裂';
+        art = `
+          <rect x="114" y="16" width="24" height="128" rx="6" fill="#7c9bbd"/>
+          <rect x="86" y="58" width="26" height="42" rx="10" fill="#4f88c9" stroke="#1e4e8c" stroke-width="2"/>
+          <circle cx="64" cy="76" r="24" fill="#f6c7a7" stroke="#c88a65" stroke-width="2"/>
+          <path d="M 42 66 C 46 48 76 48 84 64 C 70 58 54 60 42 66 Z" fill="#3f271b"/>
+          <path d="M 94 64 L 104 78 L 94 84 L 104 98" fill="none" stroke="#e11d48" stroke-width="4.5" class="${pulse}"/>
+          <text x="98" y="46" font-size="22" text-anchor="middle" class="${pulse}">💥</text>
+        `;
+      } else if (oid === 'head_on_hands') {
+        badgeText = '手指断裂';
+        art = `
+          <rect x="112" y="16" width="24" height="128" rx="6" fill="#7c9bbd"/>
+          <ellipse cx="98" cy="76" rx="11" ry="20" fill="#f6c7a7" stroke="#e11d48" stroke-width="3"/>
+          <circle cx="68" cy="76" r="25" fill="#f6c7a7" stroke="#c88a65" stroke-width="2"/>
+          <path d="M 46 66 C 50 48 80 48 88 64 C 74 58 58 60 46 66 Z" fill="#3f271b"/>
+          <text x="100" y="44" font-size="22" text-anchor="middle" class="${pulse}">💥</text>
+        `;
+      } else if (oid === 'shield_neighbor') {
+        badgeText = '护邻座双伤';
+        art = `
+          <circle cx="56" cy="64" r="20" fill="#f6c7a7" stroke="#c88a65" stroke-width="2"/>
+          <circle cx="106" cy="74" r="18" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+          <path d="M 52 84 Q 82 96 108 86" fill="none" stroke="#4f88c9" stroke-width="18" stroke-linecap="round"/>
+          <text x="80" y="54" font-size="24" text-anchor="middle" class="${pulse}">💥</text>
+        `;
+      } else if (oid === 'legs_push_front') {
+        badgeText = '蹬前座卡滞';
+        art = `
+          <rect x="108" y="20" width="28" height="118" rx="6" fill="#7c9bbd"/>
+          <line x1="12" y1="138" x2="148" y2="138" stroke="#94a3b8" stroke-width="4"/>
+          <path d="M 16 64 L 62 76 L 106 102" fill="none" stroke="#475569" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="108" cy="106" rx="14" ry="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+          <text x="102" y="78" font-size="22" text-anchor="middle" class="${pulse}">💥</text>
+        `;
+      } else if (oid === 'across_belly') {
+        badgeText = '勒压孕肚';
+        art = `
+          <path d="M 44 20 L 44 142 L 104 142 C 128 112 128 56 96 20 Z" fill="#9b7ed9" stroke="#694ca6" stroke-width="2"/>
+          <line x1="34" y1="78" x2="128" y2="78" stroke="#e11d48" stroke-width="14" stroke-linecap="round"/>
+          <rect x="86" y="70" width="18" height="16" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+          <text x="80" y="52" font-size="22" text-anchor="middle" class="${pulse}">💥</text>
+        `;
+      } else if (oid === 'interlock_fingers') {
+        badgeText = '忌十指交叉';
+        art = `
+          <circle cx="80" cy="86" r="34" fill="#543627"/>
+          <rect x="44" y="42" width="72" height="24" rx="10" fill="#f6c7a7" stroke="#c88a65" stroke-width="2"/>
+          <line x1="62" y1="42" x2="62" y2="66" stroke="#c88a65" stroke-width="2"/>
+          <line x1="74" y1="42" x2="74" y2="66" stroke="#c88a65" stroke-width="2"/>
+          <line x1="86" y1="42" x2="86" y2="66" stroke="#c88a65" stroke-width="2"/>
+          <line x1="98" y1="42" x2="98" y2="66" stroke="#c88a65" stroke-width="2"/>
+          <path d="M 52 38 L 108 70 M 108 38 L 52 70" stroke="#e11d48" stroke-width="6" stroke-linecap="round" class="${pulse}"/>
+        `;
+      } else if (oid === 'arms_only') {
+        badgeText = '臂力无法约束';
+        art = `
+          <path d="M 18 114 Q 56 106 86 92" fill="none" stroke="#2e857c" stroke-width="18" stroke-linecap="round"/>
+          <g transform="translate(88, 66) rotate(18)">
+            <ellipse cx="-8" cy="6" rx="22" ry="13" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+            <circle cx="14" cy="-2" r="14" fill="#f6c7a7" stroke="#c88a65" stroke-width="1.8"/>
+            <circle cx="19" cy="-4" r="2.2" fill="#1e293b"/>
+          </g>
+          <path d="M 104 44 L 134 30" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/>
+          <polygon points="140,26 126,26 132,38" fill="#e11d48"/>
+          <text x="120" y="64" font-size="22" text-anchor="middle" class="${pulse}">💥</text>
+        `;
+      } else if (oid === 'shared_belt') {
+        badgeText = '共用带挤压';
+        art = `
+          <rect x="24" y="34" width="60" height="106" rx="18" fill="#2e857c"/>
+          <ellipse cx="94" cy="96" rx="20" ry="16" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+          <circle cx="96" cy="66" r="15" fill="#f6c7a7" stroke="#c88a65" stroke-width="2"/>
+          <circle cx="101" cy="64" r="2.2" fill="#1e293b"/>
+          <line x1="20" y1="94" x2="132" y2="94" stroke="#e11d48" stroke-width="14" stroke-linecap="round"/>
+          <text x="96" y="42" font-size="22" text-anchor="middle" class="${pulse}">💥</text>
+        `;
+      } else if (oid === 'hold_carrier') {
+        badgeText = '提篮飞脱';
+        art = `
+          <path d="M 38 78 L 116 78 L 104 114 L 50 114 Z" fill="#f59e0b" stroke="#b45309" stroke-width="3"/>
+          <path d="M 54 78 Q 77 44 100 78" fill="none" stroke="#b45309" stroke-width="5"/>
+          <path d="M 102 52 L 132 30" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/>
+          <polygon points="138,25 124,27 132,38" fill="#e11d48"/>
+          <text x="78" y="101" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">未固定提篮</text>
+        `;
+      } else if (oid === 'horizontal_lap') {
+        badgeText = '忌横放膝盖';
+        art = `
+          <!-- 扶手/机身壁在左侧 -->
+          <rect x="14" y="24" width="20" height="110" rx="6" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+          <!-- 成人膝盖水平面 -->
+          <rect x="38" y="96" width="106" height="22" rx="10" fill="#64748b"/>
+          <!-- 婴儿水平横躺在膝盖上，头部靠近扶手/机身壁 -->
+          <ellipse cx="94" cy="84" rx="28" ry="12" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+          <circle cx="56" cy="82" r="14" fill="#f6c7a7" stroke="#c88a65" stroke-width="2"/>
+          <circle cx="52" cy="80" r="2" fill="#1e293b"/>
+          <!-- 横向冲击撞击扶手箭头 -->
+          <path d="M 58 60 L 38 66" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/>
+          <polygon points="32,68 44,72 41,59" fill="#e11d48"/>
+          <text x="40" y="54" font-size="22" text-anchor="middle" class="${pulse}">💥</text>
+        `;
+      } else if (oid === 'facing_forward') {
+        badgeText = '忌婴儿朝前';
+        art = `
+          <rect x="116" y="16" width="24" height="128" rx="6" fill="#7c9bbd"/>
+          <ellipse cx="64" cy="96" rx="17" ry="22" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+          <circle cx="68" cy="62" r="16" fill="#f6c7a7" stroke="#c88a65" stroke-width="2"/>
+          <circle cx="76" cy="60" r="2.2" fill="#1e293b"/>
+          <path d="M 86 62 L 108 62" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/>
+          <polygon points="115,62 103,55 103,69" fill="#e11d48"/>
+          <text x="106" y="46" font-size="22" text-anchor="middle" class="${pulse}">💥</text>
+        `;
+      } else if (oid === 'no_head_support') {
+        badgeText = '未支撑头部';
+        art = `
+          <ellipse cx="78" cy="100" rx="18" ry="22" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+          <!-- 仅有一只手扶在躯干，头部悬空后甩 -->
+          <path d="M 28 104 L 84 102" stroke="#7c3aed" stroke-width="14" stroke-linecap="round"/>
+          <circle cx="88" cy="102" r="9" fill="#f6c7a7"/>
+          <g transform="translate(86, 56) rotate(24)">
+            <circle cx="0" cy="0" r="17" fill="#f6c7a7" stroke="#c88a65" stroke-width="2"/>
+            <circle cx="-6" cy="-2" r="2" fill="#1e293b"/>
+          </g>
+          <path d="M 64 46 Q 82 32 104 44" fill="none" stroke="#e11d48" stroke-width="4.5" stroke-dasharray="5 3"/>
+          <text x="108" y="44" font-size="20" text-anchor="middle" class="${pulse}">💥</text>
+        `;
+      } else {
+        art = `<text x="80" y="92" font-size="42" text-anchor="middle">⚠️</text>`;
+      }
+
+      return `
+        <svg viewBox="0 0 160 160" style="width:100%;height:100%;display:block;">
+          ${bg}
+          ${art}
+          <rect x="22" y="126" width="116" height="22" rx="11" fill="#e11d48"/>
+          <text x="80" y="141" font-size="12" font-weight="800" fill="#ffffff" text-anchor="middle">❌ ${badgeText}</text>
+        </svg>
+      `;
+    }
+
+    // 怀抱婴儿（仅带腰带前向座椅）专属高精主图 + 4 处标准细节放大图
+    function renderInfantLapBeltScene() {
+      return `
+        <svg viewBox="0 0 1000 562" style="width:100%;height:100%;display:block;background:linear-gradient(180deg,#e9eff7 0%,#f7f9fc 78%,#cad5e3 78%,#b9c7da 100%);">
+          <defs>
+            <radialGradient id="infSkin" cx="38%" cy="30%" r="72%">
+              <stop offset="0%" stop-color="#ffede0"/><stop offset="60%" stop-color="#f6c7a7"/><stop offset="100%" stop-color="#dc9c77"/>
+            </radialGradient>
+            <linearGradient id="infSeat" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#688db8"/><stop offset="100%" stop-color="#3c5a80"/>
+            </linearGradient>
+            <linearGradient id="infSeatFront" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#87a6c7"/><stop offset="100%" stop-color="#567294"/>
+            </linearGradient>
+            <linearGradient id="infMomTop" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#9e7bd6"/><stop offset="100%" stop-color="#6d4aa8"/>
+            </linearGradient>
+            <linearGradient id="infHair" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#7c5440"/><stop offset="100%" stop-color="#3f271b"/>
+            </linearGradient>
+            <linearGradient id="infBabyWrap" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#d9f99d"/><stop offset="100%" stop-color="#84cc16"/>
+            </linearGradient>
+            <filter id="infShadow" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0f2544" flood-opacity="0.16"/>
+            </filter>
+          </defs>
+          <!-- 客舱行李架、暖白氛围灯与舷窗 -->
+          <path d="M 0 0 L 1000 0 L 1000 58 Q 500 78 0 58 Z" fill="#e2e8f0"/>
+          <path d="M 0 57 Q 500 76 1000 57" fill="none" stroke="#fffbeb" stroke-width="5"/>
+          <rect x="70" y="102" width="84" height="118" rx="36" fill="#eff6ff" stroke="#bfd0e3" stroke-width="5"/>
+          <rect x="240" y="102" width="84" height="118" rx="36" fill="#eff6ff" stroke="#bfd0e3" stroke-width="5"/>
+          <rect x="415" y="102" width="84" height="118" rx="36" fill="#eff6ff" stroke="#bfd0e3" stroke-width="5"/>
+          <rect x="710" y="102" width="84" height="118" rx="36" fill="#eff6ff" stroke="#bfd0e3" stroke-width="5"/>
+          <rect x="860" y="102" width="84" height="118" rx="36" fill="#eff6ff" stroke="#bfd0e3" stroke-width="5"/>
+
+          <g filter="url(#infShadow)">
+            <!-- 后排座椅示意 -->
+            <path d="M 85 130 C 98 130 112 144 116 170 L 144 378 L 252 378 C 266 378 276 388 276 402 L 276 416 L 112 416 L 68 172 C 64 144 70 130 85 130 Z" fill="#cbd5e1" opacity="0.5"/>
+
+            <!-- 当前旅客前向座椅（蓝灰织物 + 白色头片） -->
+            <path d="M 294 128 C 308 128 322 142 326 168 L 352 376 L 486 376 C 500 376 510 386 510 400 L 510 416 L 324 416 L 278 170 C 274 142 280 128 294 128 Z" fill="url(#infSeat)" stroke="#334e70" stroke-width="2.5"/>
+            <path d="M 284 138 C 288 126 310 126 322 142 L 329 204 Q 308 210 290 202 Z" fill="#ffffff" stroke="#dbe4f0" stroke-width="1.5"/>
+            <line x1="344" y1="416" x2="330" y2="520" stroke="#475569" stroke-width="12" stroke-linecap="round"/>
+            <line x1="458" y1="416" x2="472" y2="520" stroke="#475569" stroke-width="12" stroke-linecap="round"/>
+            <line x1="336" y1="472" x2="466" y2="472" stroke="#334155" stroke-width="7" stroke-linecap="round"/>
+
+            <!-- 紧凑前排座椅（头顶牢牢靠在此椅背上！） -->
+            <path d="M 624 128 C 638 128 652 142 656 168 L 682 376 L 802 376 C 816 376 826 386 826 400 L 826 416 L 654 416 L 608 170 C 604 142 610 128 624 128 Z" fill="url(#infSeatFront)" stroke="#4c678a" stroke-width="2.5"/>
+            <path d="M 614 138 C 618 126 640 126 652 142 L 659 204 Q 638 210 620 202 Z" fill="#ffffff" stroke="#dbe4f0" stroke-width="1.5"/>
+            <line x1="620" y1="226" x2="636" y2="338" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+            <rect x="623" y="216" width="14" height="9" rx="3" fill="#334155"/>
+            <line x1="674" y1="416" x2="658" y2="520" stroke="#64748b" stroke-width="11" stroke-linecap="round"/>
+            <line x1="772" y1="416" x2="788" y2="520" stroke="#64748b" stroke-width="11" stroke-linecap="round"/>
+            <line x1="664" y1="472" x2="780" y2="472" stroke="#475569" stroke-width="7" stroke-linecap="round"/>
+
+            <!-- 成人后腿 + 双脚平放尽量向后 -->
+            <path d="M 382 362 L 502 366 L 466 508" fill="none" stroke="#334155" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 454 510 L 508 510" stroke="#1e293b" stroke-width="18" stroke-linecap="round"/>
+
+            <!-- 成人大幅向前倾斜的躯干（尽可能贴近前排座椅，形成婴儿保护空间！） -->
+            <path d="M 358 362 C 350 326 420 218 524 186 C 556 176 576 208 552 240 C 504 294 452 350 404 374 C 378 386 362 378 358 362 Z" fill="url(#infMomTop)" stroke="#58378f" stroke-width="2"/>
+
+            <!-- 成人前腿（双脚平放地板尽量向后） -->
+            <path d="M 388 368 L 516 372 L 478 510" fill="none" stroke="#475569" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 464 510 Q 492 500 524 512 Q 524 522 512 522 L 464 522 Z" fill="#1e293b"/>
+
+            <!-- 仅腰部安全带（低位系紧在成人臀部，绝不勒住婴儿！） -->
+            <line x1="342" y1="366" x2="432" y2="352" stroke="#e11d48" stroke-width="15" stroke-linecap="round"/>
+            <rect x="416" y="342" width="22" height="18" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="2.5"/>
+
+            <!-- 婴儿：直立坐着（背部处于垂直位置），面向成人，稳稳收在成人与前排座椅靠背之间的保护空间内！(A) -->
+            <g transform="translate(508, 294)">
+              <!-- 婴儿垂直直立的躯干（面向左方的成人） -->
+              <path d="M -14 48 C -22 18 -20 -18 -8 -36 C 6 -44 26 -38 30 -16 C 34 10 30 38 18 52 C 8 60 -10 58 -14 48 Z" fill="url(#infBabyWrap)" stroke="#4d7c0f" stroke-width="2"/>
+              <!-- 婴儿小腿垂坐在成人腿根侧 -->
+              <path d="M -8 44 L -34 52" stroke="#f6c7a7" stroke-width="16" stroke-linecap="round"/>
+              <!-- 婴儿小手轻轻靠向妈妈 -->
+              <path d="M -6 -6 L -30 -10" stroke="url(#infBabyWrap)" stroke-width="14" stroke-linecap="round"/>
+              <circle cx="-32" cy="-10" r="8" fill="url(#infSkin)"/>
+              <!-- 婴儿面向左（面向成人）的圆润 3D 卡通小脸 -->
+              <g transform="translate(6, -54)">
+                <circle cx="0" cy="0" r="24" fill="url(#infSkin)" stroke="#d69c78" stroke-width="1.8"/>
+                <path d="M -8 -22 Q 2 -30 14 -20 Q 6 -20 -2 -18 Z" fill="#5e3d2b"/>
+                <ellipse cx="-11" cy="-2" rx="3.4" ry="4.2" fill="#2c1810"/>
+                <circle cx="-12.2" cy="-3.6" r="1.3" fill="#ffffff"/>
+                <ellipse cx="-8" cy="6" rx="4.5" ry="2.6" fill="#f472b6" opacity="0.4"/>
+              </g>
+            </g>
+
+            <!-- 成人头部：头顶牢牢靠在前面座椅靠背上！(C) -->
+            <g transform="translate(578, 186) rotate(48)">
+              <!-- 低马尾 -->
+              <path d="M -32 4 C -54 10 -54 34 -36 42 C -26 30 -24 16 -26 6 Z" fill="url(#infHair)"/>
+              <circle cx="-6" cy="-4" r="36" fill="url(#infHair)"/>
+              <ellipse cx="5" cy="4" rx="32" ry="33" fill="url(#infSkin)" stroke="#d69c78" stroke-width="1.8"/>
+              <path d="M -28 -8 C -22 -38 22 -38 31 -14 C 14 -22 -6 -14 -20 8 Z" fill="url(#infHair)"/>
+              <ellipse cx="18" cy="-2" rx="4.5" ry="5.5" fill="#2c1810"/>
+              <circle cx="19.5" cy="-4" r="1.8" fill="#ffffff"/>
+            </g>
+
+            <!-- 成人双臂：(B) 一只手臂环绕婴儿躯干，另一只手臂稳稳支撑婴儿头部！ -->
+            <!-- 手臂 1：环绕婴儿躯干 -->
+            <path d="M 488 238 Q 478 300 526 306" fill="none" stroke="url(#infMomTop)" stroke-width="24" stroke-linecap="round"/>
+            <ellipse cx="534" cy="306" rx="14" ry="10" fill="url(#infSkin)" stroke="#d69c78" stroke-width="1.6"/>
+            <!-- 手臂 2：另一只手臂向上托扶支撑婴儿头部 -->
+            <path d="M 520 222 Q 558 258 536 244" fill="none" stroke="#6d4aa8" stroke-width="22" stroke-linecap="round"/>
+            <ellipse cx="532" cy="242" rx="14" ry="11" fill="url(#infSkin)" stroke="#d69c78" stroke-width="1.6"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    // 怀抱婴儿 4 个标准动作圆形放大图（清晰对应 A/B/C/D）
+    function renderInfantStandardLoupeSVG(customKey) {
+      let art = '';
+      let label = '标准姿势';
+      if (customKey === 'infant_upright_ok') {
+        label = '直立面向成人';
+        art = `
+          <rect width="160" height="160" fill="#ecfdf5"/>
+          <rect x="118" y="14" width="24" height="132" rx="6" fill="#7c9bbd"/>
+          <!-- 垂直参考虚线 -->
+          <line x1="78" y1="22" x2="78" y2="122" stroke="#0fa968" stroke-width="2.5" stroke-dasharray="5 4"/>
+          <ellipse cx="78" cy="96" rx="18" ry="26" fill="#a3e635" stroke="#4d7c0f" stroke-width="2"/>
+          <circle cx="78" cy="54" r="19" fill="#f6c7a7" stroke="#c88a65" stroke-width="2"/>
+          <circle cx="69" cy="52" r="2.6" fill="#2c1810"/>
+          <circle cx="68" cy="51" r="0.9" fill="#fff"/>
+          <text x="42" y="56" font-size="11" font-weight="800" fill="#065f46">←面向成人</text>
+        `;
+      } else if (customKey === 'infant_arms_ok') {
+        label = '一臂躯干一臂头';
+        art = `
+          <rect width="160" height="160" fill="#ecfdf5"/>
+          <ellipse cx="82" cy="98" rx="19" ry="24" fill="#a3e635" stroke="#4d7c0f" stroke-width="2"/>
+          <circle cx="82" cy="58" r="18" fill="#f6c7a7" stroke="#c88a65" stroke-width="2"/>
+          <circle cx="74" cy="56" r="2.2" fill="#2c1810"/>
+          <!-- 上手支撑头部 -->
+          <path d="M 134 72 Q 112 52 96 58" fill="none" stroke="#7c3aed" stroke-width="14" stroke-linecap="round"/>
+          <circle cx="96" cy="58" r="10" fill="#f6c7a7" stroke="#0fa968" stroke-width="2.5"/>
+          <!-- 下手环绕躯干 -->
+          <path d="M 30 98 Q 56 108 92 100" fill="none" stroke="#8b5cf6" stroke-width="15" stroke-linecap="round"/>
+          <circle cx="94" cy="99" r="10" fill="#f6c7a7" stroke="#0fa968" stroke-width="2.5"/>
+        `;
+      } else if (customKey === 'infant_head_ok') {
+        label = '头顶牢靠前座';
+        art = `
+          <rect width="160" height="160" fill="#ecfdf5"/>
+          <rect x="108" y="14" width="28" height="132" rx="8" fill="#688db8" stroke="#3c5a80" stroke-width="2"/>
+          <path d="M 22 128 Q 54 78 86 68" fill="none" stroke="#8b5cf6" stroke-width="34" stroke-linecap="round"/>
+          <!-- 头顶紧紧抵在前排椅背上 -->
+          <circle cx="88" cy="66" r="24" fill="#f6c7a7" stroke="#c88a65" stroke-width="2"/>
+          <path d="M 66 56 C 72 38 100 38 108 56 C 94 50 76 52 66 56 Z" fill="#543627"/>
+          <line x1="108" y1="42" x2="108" y2="90" stroke="#0fa968" stroke-width="5" stroke-linecap="round"/>
+        `;
+      } else {
+        label = '仅腰带低位系紧';
+        art = `
+          <rect width="160" height="160" fill="#ecfdf5"/>
+          <rect x="26" y="42" width="108" height="44" rx="16" fill="#475569"/>
+          <line x1="20" y1="62" x2="140" y2="54" stroke="#e11d48" stroke-width="14" stroke-linecap="round"/>
+          <rect x="72" y="48" width="22" height="18" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+          <path d="M 66 88 L 62 122" stroke="#475569" stroke-width="18" stroke-linecap="round"/>
+          <ellipse cx="74" cy="124" rx="18" ry="8" fill="#1e293b"/>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 160 160" style="width:100%;height:100%;display:block;">
+          ${art}
+          <rect x="18" y="126" width="124" height="22" rx="11" fill="#0fa968"/>
+          <text x="80" y="141" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">✓ ${label}</text>
+        </svg>
+      `;
+    }
+
+    // 渲染圆形放大镜内部内容：标准姿势显示高清 3D 特写，选错选项立刻切换为对应错误动作特写！
+    function renderLoupeContent(sc, part, chosenOpt, isErrTested) {
+      if (chosenOpt && !chosenOpt.safe) {
+        return renderWrongPoseCloseupSVG(sc, part, chosenOpt, isErrTested);
+      }
+      if (part.customLoupe) {
+        return renderInfantStandardLoupeSVG(part.customLoupe);
+      }
+      let inner = '';
+      if (part.closeup) {
+        inner = `<img class="dedicated-closeup" src="${part.closeup}" alt="${part.label}标准 3D 细节放大" />`;
+      } else {
+        const z = part.zoom || { x: 50, y: 50, scale: 320 };
+        inner = `<div style="width:100%;height:100%;background-image:url('${sc.image}');background-size:${z.scale}% auto;background-position:${z.x}% ${z.y}%;background-repeat:no-repeat;"></div>`;
+      }
+      return inner;
+    }
+
+    // =========================================================================
+    // 4. 绘制 3D 实景上的清晰编号指向箭头（零遮挡圆圈！）
+    // =========================================================================
+    function renderArrowOverlay(sc, selMap) {
+      const svgEl = document.getElementById('arrowOverlay');
+      let svg = `
+        <defs>
+          <marker id="arrNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f2544"/>
+          </marker>
+          <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d6feb"/>
+          </marker>
+          <marker id="arrSafe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0fa968"/>
+          </marker>
+          <marker id="arrDanger" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48"/>
+          </marker>
+          <filter id="pillShadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#0f2544" flood-opacity="0.28"/>
+          </filter>
+        </defs>
+      `;
+
+      sc.parts.forEach((part, idx) => {
+        const isSel = idx === currentPartIndex;
+        const opt = part.options.find((o) => o.id === selMap[part.id]);
+        const isErr = isTested && opt && !opt.safe;
+        const isOk = isTested && opt && opt.safe;
+
+        let color = '#0f2544', marker = 'url(#arrNavy)', bg = 'rgba(255,255,255,0.95)', txt = '#0f2544';
+        if (isErr) {
+          color = '#e11d48'; marker = 'url(#arrDanger)'; bg = '#e11d48'; txt = '#ffffff';
+        } else if (isOk) {
+          color = '#0fa968'; marker = 'url(#arrSafe)'; bg = '#0fa968'; txt = '#ffffff';
+        } else if (isSel) {
+          color = '#1d6feb'; marker = 'url(#arrBlue)'; bg = '#1d6feb'; txt = '#ffffff';
+        }
+
+        const ax = part.anchor.x, ay = part.anchor.y;
+        const lx = part.labelPos.x, ly = part.labelPos.y;
+        // 计算从标签边缘出发的箭头起点，避免穿进胶囊内部
+        const fromLeft = lx < ax;
+        const startX = fromLeft ? lx + 74 : lx - 74;
+        const startY = ly;
+        // 稍微留出一点距离让箭头尖清晰落在部位边缘
+        const dx = ax - startX, dy = ay - startY;
+        const dist = Math.hypot(dx, dy) || 1;
+        const endX = ax - (dx / dist) * 10;
+        const endY = ay - (dy / dist) * 10;
+
+        svg += `
+          <g class="callout-group" data-pidx="${idx}">
+            <!-- 白色底边提升高对比可读性 -->
+            <line x1="${startX}" y1="${startY}" x2="${endX}" y2="${endY}" stroke="#ffffff" stroke-width="${isSel || isErr ? 7.5 : 6}" stroke-linecap="round" opacity="0.92"/>
+            <!-- 彩色主指向箭头 -->
+            <line x1="${startX}" y1="${startY}" x2="${endX}" y2="${endY}" stroke="${color}" stroke-width="${isSel || isErr ? 4 : 3}" stroke-linecap="round" marker-end="${marker}"/>
+            <!-- 目标部位精致小锚点（绝不遮挡人物！） -->
+            <circle cx="${ax}" cy="${ay}" r="${isErr ? 7 : 5}" fill="${color}" stroke="#ffffff" stroke-width="2.5" class="${isErr ? 'pulse-dot' : ''}"/>
+            ${isErr ? `<text x="${ax}" y="${ay - 14}" font-size="22" text-anchor="middle" class="pulse-dot">💥</text>` : ''}
+            <!-- 边缘编号引线标签胶囊 -->
+            <g transform="translate(${lx}, ${ly})" filter="url(#pillShadow)">
+              <rect class="callout-pill-bg" x="-78" y="-20" width="156" height="40" rx="20" fill="${bg}" stroke="${color}" stroke-width="2.2"/>
+              <circle cx="-55" cy="0" r="13" fill="${(isSel || isErr || isOk) ? 'rgba(255,255,255,0.25)' : color}"/>
+              <text x="-55" y="5" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle">${part.num}</text>
+              <text x="12" y="5" font-size="15" font-weight="800" fill="${txt}" text-anchor="middle">${part.label}</text>
+            </g>
+          </g>
+        `;
+      });
+
+      svgEl.innerHTML = svg;
+      svgEl.querySelectorAll('.callout-group').forEach((g) => {
+        g.addEventListener('click', () => {
+          currentPartIndex = Number(g.dataset.pidx);
+          playTone('click');
+          renderLab();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 5. 渲染主实训界面
+    // =========================================================================
+    function renderScenarioBar() {
+      const bar = document.getElementById('scenarioBar');
+      bar.innerHTML = SCENARIOS.map((sc, idx) => `
+        <button class="scenario-chip ${idx === currentScenarioIndex ? 'active' : ''}" data-idx="${idx}">
+          <span>${sc.title}</span>
+          <span class="tag">${sc.shortTag}</span>
+        </button>
+      `).join('');
+
+      bar.querySelectorAll('.scenario-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentScenarioIndex = Number(btn.dataset.idx);
+          currentPartIndex = 0;
+          isTested = false;
+          playTone('click');
+          renderLab();
+        });
+      });
+    }
+
+    function renderLab() {
+      renderScenarioBar();
+      const sc = getCurrentScenario();
+      const selMap = selections[sc.id];
+      const evalRes = evaluateScenario(sc, selMap);
+
+      // 主 3D 实景图或怀抱婴儿专属图 + 编号引线箭头
+      const scenePhoto = document.getElementById('scenePhoto');
+      const customSceneWrap = document.getElementById('customSceneWrap');
+      if (sc.customScene === 'infant_lap_belt') {
+        scenePhoto.style.display = 'none';
+        customSceneWrap.style.display = 'block';
+        customSceneWrap.innerHTML = renderInfantLapBeltScene();
+      } else {
+        customSceneWrap.style.display = 'none';
+        scenePhoto.style.display = 'block';
+        if (scenePhoto.getAttribute('src') !== sc.image) {
+          scenePhoto.setAttribute('src', sc.image);
+        }
+      }
+      renderArrowOverlay(sc, selMap);
+
+      // 冲击提示横幅与底部按钮
+      const impactTag = document.getElementById('impactForceTag');
+      const impactBanner = document.getElementById('impactBanner');
+      const impactBtn = document.getElementById('impactTestBtn');
+      const stageSummary = document.getElementById('stageSummary');
+
+      if (isTested) {
+        impactTag.classList.add('show');
+        impactBanner.className = `impact-shield-banner ${evalRes.allSafe ? 'safe' : 'danger'}`;
+        impactBanner.textContent = evalRes.allSafe
+          ? '🛡️ 全项符合规章 · 防护有效'
+          : `🚨 发现 ${evalRes.errors.length} 处高危错误动作 · 请看右侧后果诊断`;
+        impactBtn.textContent = '🔄 重置继续调整';
+        impactBtn.classList.add('reset-mode');
+        stageSummary.innerHTML = evalRes.allSafe
+          ? '<strong style="color:var(--safe);">测试通过！</strong> 所有身体部位符合 AC-121-FS-131R1 要求，冲击伤害降至最低。'
+          : `<strong style="color:var(--danger);">发现 ${evalRes.errors.length} 处高危隐患！</strong> 红色箭头与放大镜已标出风险部位，请查看右侧医学与工程后果并修正。`;
+      } else {
+        impactTag.classList.remove('show');
+        impactBanner.className = 'impact-shield-banner';
+        impactBtn.textContent = '⚡ 触发冲击测试';
+        impactBtn.classList.remove('reset-mode');
+        stageSummary.innerHTML = sc.intro;
+      }
+
+      // 4 联圆形 3D 细节放大图条
+      const loupeGrid = document.getElementById('loupeGrid');
+      loupeGrid.innerHTML = sc.parts.map((part, idx) => {
+        const chosen = part.options.find((o) => o.id === selMap[part.id]) || part.options[0];
+        const isErr = isTested && !chosen.safe;
+        const isOk = isTested && chosen.safe;
+        const cls = [
+          'loupe-card',
+          idx === currentPartIndex ? 'active' : '',
+          isOk ? 'state-ok' : '',
+          isErr ? 'state-err' : ''
+        ].filter(Boolean).join(' ');
+
+        return `
+          <div class="${cls}" data-lidx="${idx}">
+            <span class="loupe-num">${isErr ? '✕' : (isOk ? '✓' : part.num)}</span>
+            <div class="loupe-circle">${renderLoupeContent(sc, part, chosen, isErr)}</div>
+            <div class="loupe-label">${part.label}</div>
+            <div class="loupe-sub">${!chosen.safe ? (isErr ? '🚨 ' + chosen.injuryTitle : '⚠️ 已选：' + chosen.label) : '✅ ' + part.stdShort}</div>
+          </div>
+        `;
+      }).join('');
+
+      loupeGrid.querySelectorAll('.loupe-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          currentPartIndex = Number(card.dataset.lidx);
+          playTone('click');
+          renderLab();
+        });
+      });
+
+      // 右侧：当前选中部位的超大高清细节放大镜
+      const activePart = sc.parts[currentPartIndex];
+      const activeOpt = activePart.options.find((o) => o.id === selMap[activePart.id]) || activePart.options[0];
+      const activeErr = isTested && !activeOpt.safe;
+      const activeOk = isTested && activeOpt.safe;
+
+      const focusBanner = document.getElementById('focusBanner');
+      focusBanner.className = `focus-loupe-banner ${activeErr ? 'err' : (activeOk ? 'ok' : '')}`;
+      document.getElementById('focusCircle').innerHTML = renderLoupeContent(sc, activePart, activeOpt, activeErr);
+      document.getElementById('focusCircle').onclick = () => openPhotoModal(sc, activePart, activeOpt, activeErr);
+      document.getElementById('focusZoomBtn').onclick = () => openPhotoModal(sc, activePart, activeOpt, activeErr);
+      document.getElementById('focusTag').textContent = activeErr
+        ? `🚨 部位 ${activePart.num} · 冲击高危预警`
+        : (!activeOpt.safe ? `⚠️ 部位 ${activePart.num} · 错误姿势预览（点冲击测试看后果）` : (activeOk ? `✅ 部位 ${activePart.num} · 符合标准` : `🔍 部位 ${activePart.num} · 标准 3D 细节放大`));
+      document.getElementById('focusTitle').textContent = !activeOpt.safe
+        ? `${activePart.label}：当前所选为错误姿势`
+        : `${activePart.label}：${activePart.stdShort}`;
+      document.getElementById('focusTip').textContent = activeErr
+        ? `你当前选择了错误动作「${activeOpt.label}」，冲击后果：${activeOpt.injuryTitle}！`
+        : `当前选定：${activeOpt.label}`;
+
+      document.getElementById('partTitle').innerHTML = `
+        <span>选择「${activePart.label}」姿势（可故意选错测后果）</span>
+        <small>点击测试看后果</small>
+      `;
+
+      const optionListEl = document.getElementById('optionList');
+      optionListEl.innerHTML = activePart.options.map((opt) => {
+        const selected = selMap[activePart.id] === opt.id;
+        let cls = selected ? 'selected' : '';
+        let radioMark = selected ? '●' : '';
+        if (isTested && selected) {
+          cls = opt.safe ? 'result-safe' : 'result-danger';
+          radioMark = opt.safe ? '✓' : '✕';
+        }
+        return `
+          <button class="pose-option ${cls}" data-oid="${opt.id}">
+            <div class="radio">${radioMark}</div>
+            <div>
+              <div class="pose-option-title">${opt.label}</div>
+              <div class="pose-option-desc">${opt.desc}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      optionListEl.querySelectorAll('.pose-option').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selMap[activePart.id] = btn.dataset.oid;
+          isTested = false;
+          playTone('click');
+          renderLab();
+        });
+      });
+
+      // 冲击后果诊断面板
+      const resultBox = document.getElementById('resultBox');
+      const resultTitle = document.getElementById('resultTitle');
+      const resultBadge = document.getElementById('resultBadge');
+      const consequenceList = document.getElementById('consequenceList');
+
+      if (isTested) {
+        resultBox.className = `result-box show ${evalRes.allSafe ? 'safe' : 'danger'}`;
+        if (evalRes.allSafe) {
+          resultTitle.textContent = '🛡️ 防冲击防护有效 · 全项达标';
+          resultBadge.textContent = '生存率最大化';
+          consequenceList.innerHTML = evalRes.passes.map(({ part, opt }) => `
+            <div class="consequence-item">
+              <strong>✅ 部位${part.num} ${part.label}：${opt.label} <span class="ref-code">${opt.ref}</span></strong>
+              ${opt.principle}
+            </div>
+          `).join('');
+        } else {
+          resultTitle.textContent = `🚨 冲击伤害预警（共 ${evalRes.errors.length} 处隐患）`;
+          resultBadge.textContent = '高受伤风险';
+          consequenceList.innerHTML = evalRes.errors.map(({ part, opt }) => `
+            <div class="consequence-item">
+              <strong>❌ 【部位${part.num} · ${part.label}】${opt.injuryTitle} <span class="ref-code">${opt.ref}</span></strong>
+              ${opt.consequence}
+            </div>
+          `).join('');
+        }
+      } else {
+        resultBox.className = 'result-box';
+      }
+    }
+
+    document.getElementById('impactTestBtn').addEventListener('click', () => {
+      const sc = getCurrentScenario();
+      if (isTested) {
+        isTested = false; playTone('click'); renderLab(); return;
+      }
+      isTested = true;
+      const stageWrap = document.getElementById('stageWrap');
+      stageWrap.classList.remove('shaking');
+      void stageWrap.offsetWidth;
+      stageWrap.classList.add('shaking');
+      playTone('impact');
+      const evalRes = evaluateScenario(sc, selections[sc.id]);
+      setTimeout(() => playTone(evalRes.allSafe ? 'safe' : 'danger'), 280);
+      if (!evalRes.allSafe) {
+        const idx = sc.parts.findIndex((p) => p.id === evalRes.errors[0].part.id);
+        if (idx >= 0) currentPartIndex = idx;
+      }
+      renderLab();
+    });
+
+    document.getElementById('randomErrorBtn').addEventListener('click', () => {
+      const sc = getCurrentScenario();
+      const selMap = selections[sc.id];
+      sc.parts.forEach((p) => { selMap[p.id] = p.options[0].id; });
+      const shuffled = [...sc.parts].sort(() => Math.random() - 0.5);
+      const errCount = Math.random() > 0.45 ? 2 : 1;
+      for (let i = 0; i < Math.min(errCount, shuffled.length); i++) {
+        const p = shuffled[i];
+        const wrongOpts = p.options.filter((o) => !o.safe);
+        if (wrongOpts.length > 0) selMap[p.id] = wrongOpts[Math.floor(Math.random() * wrongOpts.length)].id;
+      }
+      isTested = false; playTone('click'); renderLab();
+    });
+
+    document.getElementById('showStandardBtn').addEventListener('click', () => {
+      const sc = getCurrentScenario();
+      sc.parts.forEach((p) => {
+        const safeOpt = p.options.find((o) => o.safe);
+        if (safeOpt) selections[sc.id][p.id] = safeOpt.id;
+      });
+      isTested = true; playTone('safe'); renderLab();
+    });
+
+    // =========================================================================
+    // 6. 模式二：排雷闯关（9 道 3D 实景图文情景题）
+    // =========================================================================
+    const QUIZ_DATA = [
+      {
+        tag: '乘务员 · 面向机头（有舱壁）',
+        q: '一名面向机头方向、前方有舱壁的客舱乘务员，在采取防冲击姿势时将双脚直接踩在舱壁上用力蹬住，这样对吗？',
+        img: 'assets/crew_fwd_bulk.jpg',
+        options: [
+          '正确，双脚踩住舱壁可以更好地抵消前冲惯性',
+          '错误，应双脚平放地板并向前直到脚尖碰到舱壁，不要踩到舱壁上',
+          '错误，应该把双脚尽量向后勾在座椅下方',
+          '无所谓，只要安全带和肩带系紧即可'
+        ],
+        answer: 1,
+        explain: '依据 AC-121-FS-131R1 附录 5-2 第 4.2.2(7) 条：前方有舱壁时，应将脚平放在地板上，向前直到脚尖碰到舱壁（不要将脚踩到舱壁上）。踩踏舱壁会在高 G 冲击下造成下肢及膝髋关节严重挤压骨折。'
+      },
+      {
+        tag: '乘务员 · 面向机尾',
+        q: '面向机尾方向的乘务员，因为平时飞前向座椅较多，迫降时习惯性地“低头将下颏置于胸部”并紧握肩带。这种做法在冲击瞬间会导致什么后果？',
+        img: 'assets/crew_aft.jpg?v=2',
+        options: [
+          '非常安全，前后向乘务员防冲击动作完全一致',
+          '仅手臂动作不对，低头贴胸在后向座椅也是推荐的',
+          '后脑会向后猛烈撞击头枕导致头颈重伤，且握肩带易拉伤手部或干扰解扣',
+          '只会导致轻微不适，不影响撤离能力'
+        ],
+        answer: 2,
+        explain: '依据 4.2.3(3)-(4)：面向机尾时冲击惯性将人推向椅背，必须“向后倾斜并保持头部紧靠靠背或头枕”，并“胸前交叉手臂（不要握住肩带）”，同时膝盖弯曲 90 度。'
+      },
+      {
+        tag: '旅客禁忌 · 医学工程后果',
+        q: '巡舱检查时，你发现一名普通前向旅客把头搁在交叉的前臂上抵住前排椅背。按照规章与医学/工程专家意见，冲击瞬间这最可能导致什么后果？',
+        img: 'assets/pax_std.jpg',
+        options: [
+          '可以起到缓冲垫作用，保护额头不受伤',
+          '会导致前臂断裂',
+          '只会导致手肘淤青，可以接受',
+          '会导致安全带自动松开'
+        ],
+        answer: 1,
+        explain: '依据 4.3.1(9)：旅客不应把头搁在交叉的前臂上，这会使前臂断裂；同样不应把头靠在手上，这会使双手和手指断裂。正确做法是头直接抵前排椅背，双手放头顶或抱住小腿。'
+      },
+      {
+        tag: '乘务员通用红线',
+        q: '紧急迫降前，乘务员就座准备采取防冲击姿势，手里还拿着 C-EFB 平板以便落地后第一时间核对撤离检查单，是否允许？',
+        img: 'assets/crew_fwd_nobulk.jpg',
+        options: [
+          '允许，C-EFB 属于工作设备',
+          '允许，只要双手抓牢即可',
+          '不允许，紧急情况下就座后不应持有 PED 或任何其他设备',
+          '只有乘务长允许手持，其他乘务员不允许'
+        ],
+        answer: 2,
+        explain: '依据 4.2.1：在紧急情况下，客舱乘务员就座后不应持有 PED 或任何其他设备，应当根据就座方向采取防冲击姿势，持续关注客舱，直到飞机完全停稳。'
+      },
+      {
+        tag: '特殊旅客 · 孕妇指导',
+        q: '指导孕妇旅客采取防冲击姿势时，以下哪一项操作完全符合 AC-121-FS-131R1 第 4.5 条建议？',
+        img: 'assets/pax_pregnant.jpg',
+        options: [
+          '安全带系在腹部以下低处并系紧；尽量宽分开腿向前弯；两手交叠放头后（不交叉手指）',
+          '安全带系在腹部上方；双腿并拢直立；十指交叉扣在后脑勺',
+          '解开安全带避免勒到胎儿；双手向前撑住前排座椅',
+          '让同行家属侧身抱紧孕妇提供额外保护'
+        ],
+        answer: 0,
+        explain: '依据 4.5 条：孕妇应将安全带系在腹部以下低处并系紧不扭曲；尽可能宽分开腿向前弯曲；两手交叠放头后（不要交叉手指），肘部缩紧，或者把手臂放在小腿侧面。'
+      },
+      {
+        tag: '旅客禁忌 · 颈部与手脚',
+        q: '以下哪种普通前向旅客的姿势属于规章 4.3.1(9)-(10) 明确列出的“应当避免 / 不可接受”的高危动作？',
+        img: 'assets/pax_std.jpg',
+        options: [
+          '弯腰前倾、下巴紧贴胸部、抱住小腿',
+          '双脚平放地板尽量向后收',
+          '头部向后倾斜（颈部伸展）或伸出胳膊/腿按压前方表面',
+          '靠舱壁排无法触及前座时向前弯曲、抱住小腿'
+        ],
+        answer: 2,
+        explain: '依据 4.3.1(9)-(10)：头部后仰会增加颈部和喉部受伤风险；伸出胳膊或腿按压前方表面极易导致四肢骨折与卡滞，均属不可接受的危险姿势。'
+      },
+      {
+        tag: '特殊旅客 · 怀抱婴儿（仅带腰带）',
+        q: '在仅带腰带的前向座椅上，怀抱婴儿旅客采取防冲击姿势时，以下哪项操作完全符合应急程序要求？',
+        img: 'assets/pax_infant_lap.jpg',
+        options: [
+          '将婴儿水平横放在成人膝盖上，成人保持直立坐姿',
+          '婴儿直立坐着（背部垂直）面向成人；成人一臂环绕婴儿躯干、另一臂支撑婴儿头部；尽可能前倾将头顶牢牢靠在前排座椅靠背上',
+          '让婴儿背对成人面向前方坐着，用成人同一根腰带一起系紧',
+          '成人只需扶住婴儿躯干即可，不需要前倾靠向前排椅背'
+        ],
+        answer: 1,
+        explain: '依据怀抱婴儿（仅带腰带前向座椅）标准程序：(A) 婴儿应直立坐着（背部垂直），面向成人；(B) 成人一只手臂环绕婴儿躯干，另一只手臂支撑婴儿头部；(C) 成人尽可能向前倾斜，将头顶牢牢靠在前面座椅靠背上，使婴儿保持在成人与前排座椅靠背之间的保护空间内。'
+      },
+      {
+        tag: '特殊旅客 · 怀抱婴儿致命禁忌',
+        q: '应急程序明确规定：仅带腰带前向座椅上怀抱婴儿时，“不应将婴儿放在成人膝盖上（水平位置）”，最核心的原因是什么？',
+        img: 'assets/pax_infant_lap.jpg',
+        options: [
+          '因为水平抱姿会遮挡旁边旅客看安全须知卡',
+          '以免婴儿头部在飞机横向移动过程中撞击扶手或机身壁',
+          '因为水平抱姿会让成人手臂酸痛',
+          '只在水上迫降时才禁止，陆地迫降可以横放膝盖上'
+        ],
+        answer: 1,
+        explain: '依据怀抱婴儿防冲击程序第 (D) 条：不应将婴儿放在成人膝盖上（水平位置），以免婴儿头部在飞机横向移动过程中撞击扶手或机身壁！同时切记绝不可将婴儿塞进成人同一根腰带内。'
+      },
+      {
+        tag: '特殊旅客 · 残疾人随行人员',
+        q: '一名残疾人旅客的随行家属问你：“迫降冲击的时候，我能不能倾斜身体帮他扶住头部和肩膀？”你应该如何指导？',
+        img: 'assets/pax_std.jpg',
+        options: [
+          '可以，随行人员应优先用手扶稳残疾人旅客',
+          '不可以，随行人员应当采取自己的防冲击姿势，在撤离开始前不因帮助残疾人而改变防冲击姿势',
+          '可以，但只能用一只手扶住',
+          '视情况而定，只要飞机不是水上迫降就可以'
+        ],
+        answer: 1,
+        explain: '依据 4.6 条及 4.3.1(10)：身体健康人员或残疾人随行人员应当采取适当的防冲击姿势，在撤离开始前不因帮助残疾人而改变防冲击姿势；用身体保护邻座反而会增加双方受伤风险。'
+      }
+    ];
+
+    let quizIdx = 0, quizScore = 0, quizAnswered = false;
+
+    function renderQuiz() {
+      const card = document.getElementById('quizCard');
+      const total = QUIZ_DATA.length;
+
+      if (quizIdx >= total) {
+        document.getElementById('quizProgressText').textContent = `已完成全部 ${total} 题`;
+        document.getElementById('quizScoreText').textContent = `最终得分：${quizScore} / ${total * 10}`;
+        document.getElementById('quizProgressFill').style.width = '100%';
+        const ratio = quizScore / (total * 10);
+        const stars = ratio >= 0.9 ? '⭐⭐⭐⭐⭐ 金牌客舱安全教员级！' : (ratio >= 0.7 ? '⭐⭐⭐⭐ 掌握扎实，再巩固细节即可满分！' : '⭐⭐⭐ 建议回到“3D 细节实训”重温易错后果！');
+        card.innerHTML = `
+          <div style="text-align:center;padding:24px 12px;">
+            <div style="font-size:54px;margin-bottom:10px;">${ratio >= 0.8 ? '🏆' : '🛫'}</div>
+            <h2 style="margin:0 0 8px;color:var(--navy);font-size:24px;">排雷闯关完成！</h2>
+            <p style="font-size:18px;font-weight:800;color:var(--blue);margin:0 0 8px;">得分：${quizScore} / ${total * 10}</p>
+            <p style="font-size:15px;color:var(--muted);margin:0 0 22px;">${stars}</p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+              <button class="big-btn" id="quizReplayBtn">🔄 再来一轮</button>
+              <button class="mini-btn primary" id="goLabBtn" style="padding:12px 20px;font-size:15px;">🧍 回到 3D 细节实训</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('quizReplayBtn').addEventListener('click', () => {
+          quizIdx = 0; quizScore = 0; quizAnswered = false; playTone('click'); renderQuiz();
+        });
+        document.getElementById('goLabBtn').addEventListener('click', () => switchTab('lab'));
+        return;
+      }
+
+      const item = QUIZ_DATA[quizIdx];
+      document.getElementById('quizProgressText').textContent = `第 ${quizIdx + 1} / ${total} 题`;
+      document.getElementById('quizScoreText').textContent = `当前得分：${quizScore}`;
+      document.getElementById('quizProgressFill').style.width = `${((quizIdx + 1) / total) * 100}%`;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      card.innerHTML = `
+        <div class="quiz-badge">🎯 ${item.tag}</div>
+        <h3 class="quiz-q">${item.q}</h3>
+        ${item.customScene === 'infant_lap_belt' ? `<div class="quiz-visual">${renderInfantLapBeltScene()}</div>` : (item.img ? `<div class="quiz-visual"><img src="${item.img}" alt="3D 情景图示" /></div>` : '')}
+        <div class="quiz-options" id="quizOptList">
+          ${item.options.map((text, i) => `
+            <button class="quiz-opt-btn" data-oi="${i}">
+              <span class="letter">${letters[i]}</span>
+              <span>${text}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="quiz-explain" id="quizExplain"></div>
+        <div class="quiz-footer">
+          <button class="big-btn" id="quizNextBtn" style="display:none;">${quizIdx === total - 1 ? '查看最终成绩 🏁' : '下一题 ➔'}</button>
+        </div>
+      `;
+
+      const optBtns = card.querySelectorAll('.quiz-opt-btn');
+      optBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (quizAnswered) return;
+          quizAnswered = true;
+          const picked = Number(btn.dataset.oi);
+          const isRight = picked === item.answer;
+          if (isRight) {
+            quizScore += 10;
+            btn.classList.add('correct');
+            playTone('safe');
+          } else {
+            btn.classList.add('wrong');
+            optBtns[item.answer].classList.add('correct');
+            playTone('danger');
+          }
+          const exp = document.getElementById('quizExplain');
+          exp.innerHTML = `<strong style="color:${isRight ? 'var(--safe)' : 'var(--danger)'};">${isRight ? '✅ 回答正确！' : '❌ 回答有误，请看规章解析：'}</strong><br>${item.explain}`;
+          exp.classList.add('show');
+          document.getElementById('quizScoreText').textContent = `当前得分：${quizScore}`;
+          document.getElementById('quizNextBtn').style.display = 'inline-block';
+        });
+      });
+
+      document.getElementById('quizNextBtn').addEventListener('click', () => {
+        quizIdx++; quizAnswered = false; playTone('click'); renderQuiz();
+      });
+    }
+
+    document.getElementById('restartQuizBtn').addEventListener('click', () => {
+      quizIdx = 0; quizScore = 0; quizAnswered = false; playTone('click'); renderQuiz();
+    });
+
+    // =========================================================================
+    // 7. 模式三：防冲击口令节拍器
+    // =========================================================================
+    const cnInput = document.getElementById('cnCmdInput');
+    const enInput = document.getElementById('enCmdInput');
+    const cnDisplay = document.getElementById('cmdDisplayCn');
+    const enDisplay = document.getElementById('cmdDisplayEn');
+    const tempoSlider = document.getElementById('tempoSlider');
+    const tempoLabel = document.getElementById('tempoLabel');
+    const pulseRing = document.getElementById('pulseRing');
+    const metroToggleBtn = document.getElementById('metroToggleBtn');
+
+    try {
+      const savedCn = localStorage.getItem('brace_cmd_cn');
+      const savedEn = localStorage.getItem('brace_cmd_en');
+      if (savedCn) cnInput.value = savedCn;
+      if (savedEn) enInput.value = savedEn;
+    } catch (e) {}
+
+    function syncCmdDisplay() {
+      cnDisplay.textContent = cnInput.value.trim() || '防冲击姿势！弯腰低头！';
+      enDisplay.textContent = enInput.value.trim() || 'BRACE! BRACE! HEADS DOWN!';
+      try {
+        localStorage.setItem('brace_cmd_cn', cnInput.value);
+        localStorage.setItem('brace_cmd_en', enInput.value);
+      } catch (e) {}
+    }
+    cnInput.addEventListener('input', syncCmdDisplay);
+    enInput.addEventListener('input', syncCmdDisplay);
+    syncCmdDisplay();
+
+    let metroTimer = null, beatCount = 0;
+    function stopMetronome() {
+      if (metroTimer) { clearInterval(metroTimer); metroTimer = null; }
+      metroToggleBtn.textContent = '▶️ 开始节奏提示';
+      pulseRing.classList.remove('beat');
+      pulseRing.textContent = '📣';
+    }
+    function triggerBeat() {
+      beatCount++; playTone('beat');
+      pulseRing.textContent = beatCount;
+      pulseRing.classList.add('beat');
+      setTimeout(() => pulseRing.classList.remove('beat'), 260);
+    }
+    function startMetronome() {
+      stopMetronome(); beatCount = 0;
+      metroToggleBtn.textContent = '⏹️ 停止节奏提示';
+      triggerBeat();
+      metroTimer = setInterval(triggerBeat, Number(tempoSlider.value) * 1000);
+    }
+    metroToggleBtn.addEventListener('click', () => { if (metroTimer) stopMetronome(); else startMetronome(); });
+    tempoSlider.addEventListener('input', () => {
+      tempoLabel.textContent = `每 ${Number(tempoSlider.value).toFixed(1)} 秒`;
+      if (metroTimer) startMetronome();
+    });
+    document.getElementById('speakDemoBtn').addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u1 = new SpeechSynthesisUtterance(cnDisplay.textContent); u1.lang = 'zh-CN'; u1.rate = 1.05;
+      const u2 = new SpeechSynthesisUtterance(enDisplay.textContent); u2.lang = 'en-US'; u2.rate = 1.0;
+      window.speechSynthesis.speak(u1); window.speechSynthesis.speak(u2);
+    });
+
+    // =========================================================================
+    // 8. 导航切换与课堂扫码弹窗
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.nav-tab').forEach((t) => {
+        t.classList.toggle('active', t.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.view').forEach((v) => {
+        v.classList.toggle('active', v.id === `view-${tabName}`);
+      });
+      if (tabName !== 'ref') stopMetronome();
+      if (tabName === 'quiz') renderQuiz();
+    }
+
+    document.querySelectorAll('.nav-tab').forEach((tab) => {
+      tab.addEventListener('click', () => { playTone('click'); switchTab(tab.dataset.tab); });
+    });
+
+    const APP_PUBLIC_URL = 'https://ming19850117.github.io/brace-position/';
+    const qrModalBackdrop = document.getElementById('qrModalBackdrop');
+
+    document.getElementById('qrModalBtn').addEventListener('click', () => {
+      playTone('click'); qrModalBackdrop.classList.add('open');
+    });
+    document.getElementById('qrCloseBtn').addEventListener('click', () => {
+      playTone('click'); qrModalBackdrop.classList.remove('open');
+    });
+    qrModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === qrModalBackdrop) qrModalBackdrop.classList.remove('open');
+    });
+
+    document.getElementById('copyUrlBtn').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      playTone('click');
+      try {
+        await navigator.clipboard.writeText(APP_PUBLIC_URL);
+        btn.textContent = '✅ 已复制网址';
+      } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = APP_PUBLIC_URL; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        btn.textContent = '✅ 已复制网址';
+      }
+      setTimeout(() => { btn.textContent = '📋 复制网址'; }, 1800);
+    });
+
+    document.getElementById('downloadQrBtn').addEventListener('click', () => {
+      playTone('safe');
+      const svgEl = document.querySelector('#qrSvgWrap svg');
+      const svgStr = new XMLSerializer().serializeToString(svgEl);
+      const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 900; canvas.height = 1080;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 900, 1080);
+        ctx.fillStyle = '#0f2544'; ctx.fillRect(0, 0, 900, 150);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 40px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✈️ 客舱防冲击姿势互动实训', 450, 76);
+        ctx.fillStyle = '#93c5fd';
+        ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        ctx.fillText('iPad / 手机扫码即玩 · 无需安装 · AC-121-FS-131R1', 450, 118);
+        ctx.drawImage(img, 110, 195, 680, 680);
+        ctx.fillStyle = '#0f2544';
+        ctx.font = 'bold 28px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        ctx.fillText('微信 / 相机扫描二维码直接打开', 450, 945);
+        ctx.fillStyle = '#1d6feb';
+        ctx.font = '600 24px -apple-system, BlinkMacSystemFont, monospace';
+        ctx.fillText(APP_PUBLIC_URL, 450, 995);
+        URL.revokeObjectURL(blobUrl);
+        const link = document.createElement('a');
+        link.download = '客舱防冲击实训-课堂扫码二维码.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      };
+      img.src = blobUrl;
+    });
+
+    // 3D 细节大图弹窗（支持高清特写照片与局部放大图）
+    const photoModalBackdrop = document.getElementById('photoModalBackdrop');
+    function openPhotoModal(sc, part, opt, isErr) {
+      playTone('click');
+      const box = document.getElementById('photoModalBox');
+      const tag = document.getElementById('photoModalTag');
+      const title = document.getElementById('photoModalTitle');
+      const desc = document.getElementById('photoModalDesc');
+      const isWrong = opt && !opt.safe;
+      box.className = 'photo-modal-box ' + (isWrong ? 'err' : 'ok');
+      tag.style.background = isWrong ? 'var(--danger)' : 'var(--safe)';
+      tag.textContent = isWrong
+        ? `❌ 错误动作特写 · ${sc.title}`
+        : `✅ 标准动作特写 · ${sc.title}`;
+      title.textContent = `${part.label}：${opt.label}`;
+      box.innerHTML = renderLoupeContent(sc, part, opt, isErr || isWrong);
+      desc.innerHTML = isWrong
+        ? `<strong style="color:var(--danger);">💥 冲击后果：${opt.injuryTitle}</strong><br/>${opt.consequence}<div style="margin-top:6px;font-size:12px;color:var(--muted);">依据条款：${opt.ref}</div>`
+        : `<strong style="color:var(--safe);">✅ 动作原理：</strong>${opt.principle}<div style="margin-top:6px;font-size:12px;color:var(--muted);">依据条款：${opt.ref}</div>`;
+      photoModalBackdrop.classList.add('open');
+    }
+    document.getElementById('photoCloseBtn').addEventListener('click', () => {
+      playTone('click'); photoModalBackdrop.classList.remove('open');
+    });
+    photoModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === photoModalBackdrop) photoModalBackdrop.classList.remove('open');
+    });
+
+    initSelections();
+    renderLab();
+  </script>
+</body>
+</html>
