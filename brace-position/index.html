@@ -114,7 +114,10 @@
     .scenario-bar {
       display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px;
       -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      cursor: grab;
     }
+    .scenario-bar.dragging,
+    .scenario-bar.dragging .scenario-chip { cursor: grabbing; }
     .scenario-bar::-webkit-scrollbar { display: none; }
 
     .scenario-chip {
@@ -2569,7 +2572,79 @@
       if (e.target === photoModalBackdrop) photoModalBackdrop.classList.remove('open');
     });
 
+    // 支持鼠标左键按住拖拽与滚轮横向滑动情景选择条（不影响触摸板/触屏原生滑动）
+    function initScenarioBarDrag() {
+      const bar = document.getElementById('scenarioBar');
+      if (!bar || bar.dataset.dragReady) return;
+      bar.dataset.dragReady = '1';
+
+      let isDown = false;
+      let startX = 0;
+      let startScrollLeft = 0;
+      let hasDragged = false;
+      let suppressClick = false;
+      let suppressTimer = null;
+
+      bar.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        isDown = true;
+        hasDragged = false;
+        suppressClick = false;
+        if (suppressTimer) { clearTimeout(suppressTimer); suppressTimer = null; }
+        startX = e.pageX;
+        startScrollLeft = bar.scrollLeft;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        const dx = e.pageX - startX;
+        if (!hasDragged && Math.abs(dx) > 5) {
+          hasDragged = true;
+          bar.classList.add('dragging');
+        }
+        if (hasDragged) {
+          e.preventDefault();
+          bar.scrollLeft = startScrollLeft - dx;
+        }
+      });
+
+      const stopDrag = () => {
+        if (!isDown) return;
+        isDown = false;
+        bar.classList.remove('dragging');
+        if (hasDragged) {
+          suppressClick = true;
+          suppressTimer = setTimeout(() => { suppressClick = false; }, 0);
+        }
+      };
+
+      window.addEventListener('mouseup', stopDrag);
+      window.addEventListener('blur', stopDrag);
+
+      // 拖拽结束后阻止误触切换情景
+      bar.addEventListener('click', (e) => {
+        if (suppressClick) {
+          e.preventDefault();
+          e.stopPropagation();
+          suppressClick = false;
+          if (suppressTimer) { clearTimeout(suppressTimer); suppressTimer = null; }
+        }
+      }, true);
+
+      // 鼠标滚轮悬停时支持横向滚动（滑到边缘则交还页面上下滚动）
+      bar.addEventListener('wheel', (e) => {
+        if (bar.scrollWidth <= bar.clientWidth) return;
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        const atStart = bar.scrollLeft <= 0 && e.deltaY < 0;
+        const atEnd = bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 1 && e.deltaY > 0;
+        if (atStart || atEnd) return;
+        e.preventDefault();
+        bar.scrollLeft += e.deltaY;
+      }, { passive: false });
+    }
+
     initSelections();
+    initScenarioBarDrag();
     renderLab();
   </script>
 </body>
