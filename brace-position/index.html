@@ -1039,13 +1039,13 @@
         role: 'crew',
         title: '乘务员 · 面向机头（无舱壁）',
         shortTag: '4.2.2',
-        image: 'assets/crew_fwd_nobulk.jpg',
+        image: 'assets/crew_fwd_nobulk.jpg?v=nohat1',
         intro: '面向机头且前方无舱壁。迫降减速时人体因惯性向前甩动，需依靠四点式安全带固定躯干，下颏紧贴胸部，双手平放大腿，双腿伸展脚平放地板。',
         parts: [
           {
             id: 'head', num: '1', label: '头部颈部',
             anchor: { x: 535, y: 165 }, labelPos: { x: 825, y: 108 },
-            closeup: 'assets/crew_head_closeup.jpg',
+            closeup: 'assets/crew_head_closeup.jpg?v=nohat1',
             stdShort: '下颏置于胸部',
             options: [
               { id: 'chin_chest', label: '下颏置于胸部（低头收下巴）', desc: '缩小头部前甩空间，保护颈椎', safe: true, principle: '下颏紧贴胸部可有效抑制前向减速时头部剧烈摆动与颈部拉伤。', ref: '4.2.2(3)' },
@@ -1091,13 +1091,13 @@
         role: 'crew',
         title: '乘务员 · 面向机头（有舱壁）',
         shortTag: '4.2.2(7)',
-        image: 'assets/crew_fwd_bulk.jpg',
+        image: 'assets/crew_fwd_bulk.jpg?v=nohat1',
         intro: '面向机头且前方紧邻舱壁。高频易错点：脚平放地板向前伸至脚尖轻触舱壁，但严禁将脚踩到舱壁上！',
         parts: [
           {
             id: 'head', num: '1', label: '头部颈部',
             anchor: { x: 452, y: 158 }, labelPos: { x: 830, y: 112 },
-            closeup: 'assets/crew_head_closeup.jpg',
+            closeup: 'assets/crew_head_closeup.jpg?v=nohat1',
             stdShort: '下颏置于胸部',
             options: [
               { id: 'chin_chest', label: '下颏置于胸部（低头收下巴）', desc: '控制头部向前甩动幅度', safe: true, principle: '下颏贴胸可有效避免前向冲击时头部前甩撞击舱壁或引发挥鞭伤。', ref: '4.2.2(3)' },
@@ -1142,7 +1142,7 @@
         role: 'crew',
         title: '乘务员 · 面向机尾',
         shortTag: '4.2.3',
-        image: 'assets/crew_aft.jpg?v=2',
+        image: 'assets/crew_aft.jpg?v=nohat1',
         intro: '面向机尾方向（背对机头、正对客舱旅客）。迫降减速时人体被惯性压向椅背！头部必须向后紧靠头枕，手臂胸前交叉不握肩带，膝盖弯曲 90°。',
         parts: [
           {
@@ -1377,10 +1377,10 @@
     // 3D 高清错误动作特写照片映射表（支持 "场景ID:选项ID" 或 "角色:选项ID"）
     const WRONG_PHOTO_MAP = {
       // 乘务员（全部 11 张 100% 补齐，覆盖 16 个乘务员错误选项）
-      'crew:upright': { src: 'assets/err_crew_head_upright.jpg', badge: '❌ 抬头未收下颏' },
-      'crew:tilt_back': { src: 'assets/err_crew_head_tilt_back.jpg', badge: '❌ 仰头颈部伸展' },
+      'crew:upright': { src: 'assets/err_crew_head_upright.jpg?v=nohat1', badge: '❌ 抬头未收下颏' },
+      'crew:tilt_back': { src: 'assets/err_crew_head_tilt_back.jpg?v=nohat1', badge: '❌ 仰头颈部伸展' },
       'crew:loose_twist': { src: 'assets/err_crew_belt_loose.jpg', badge: '❌ 安全带松扭' },
-      'crew:hold_harness': { src: 'assets/err_crew_hold_harness.jpg', badge: '❌ 禁止握肩带' },
+      'crew:hold_harness': { src: 'assets/err_crew_hold_harness.jpg?v=nohat1', badge: '❌ 禁止握肩带' },
       'crew:hold_ped': { src: 'assets/err_crew_ped.jpg', badge: '❌ 禁止持 PED' },
       'crew_fwd_nobulk:tuck_back': { src: 'assets/err_crew_tuck_back.jpg', badge: '❌ 双脚勾椅下' },
       'crew_fwd_bulk:push_wall': { src: 'assets/err_crew_push_wall.jpg', badge: '❌ 撑壁易骨折' },
@@ -2195,7 +2195,7 @@
       {
         tag: '乘务员 · 面向机头（有舱壁）',
         q: '一名面向机头方向、前方有舱壁的客舱乘务员，在采取防冲击姿势时将双脚直接踩在舱壁上用力蹬住，这样对吗？',
-        img: 'assets/crew_fwd_bulk.jpg',
+        img: 'assets/crew_fwd_bulk.jpg?v=nohat1',
         options: [
           '正确，双脚踩住舱壁可以更好地抵消前冲惯性',
           '错误，应双脚平放地板并向前直到脚尖碰到舱壁，不要踩到舱壁上',
@@ -2208,7 +2208,7 @@
       {
         tag: '乘务员 · 面向机尾',
         q: '面向机尾方向的乘务员，因为平时飞前向座椅较多，迫降时习惯性地“低头将下颏置于胸部”并紧握肩带。这种做法在冲击瞬间会导致什么后果？',
-        img: 'assets/crew_aft.jpg?v=2',
+        img: 'assets/crew_aft.jpg?v=nohat1',
         options: [
           '非常安全，前后向乘务员防冲击动作完全一致',
           '仅手臂动作不对，低头贴胸在后向座椅也是推荐的',
@@ -2234,7 +2234,7 @@
       {
         tag: '乘务员通用红线',
         q: '紧急迫降前，乘务员就座准备采取防冲击姿势，手里还拿着 C-EFB 平板以便落地后第一时间核对撤离检查单，是否允许？',
-        img: 'assets/crew_fwd_nobulk.jpg',
+        img: 'assets/crew_fwd_nobulk.jpg?v=nohat1',
         options: [
           '允许，C-EFB 属于工作设备',
           '允许，只要双手抓牢即可',
