@@ -217,6 +217,7 @@ class A320DitchingTrainerApp {
     $('modeGuideBtn').classList.toggle('active', mode === 'guide');
     $('modeExamBtn').classList.toggle('active', mode === 'exam');
     this.renderBriefing();
+    this.renderEnvironmentEffects();
     this.renderSopPanel();
     this.showToast(
       mode === 'exam' ? '已进入盲测考核模式：场景提示已隐藏，请独立通过观察窗与指示灯研判！' : '已切换为教学引导模式：将显示完整 SOP 指引与提示',
@@ -839,6 +840,7 @@ class A320DitchingTrainerApp {
     vp.classList.toggle('blackout', this.cfg.cabinBlackout);
     vp.classList.toggle('smoke', this.cfg.cabinSmoke);
     vp.classList.toggle('alarm-strobe', this.cfg.residualPressure || this.sim.flooding);
+    vp.classList.toggle('exam-mode', this.mode === 'exam');
 
     const rig = $('cabinRig');
     rig.classList.remove('sway-1', 'sway-2');
@@ -856,8 +858,8 @@ class A320DitchingTrainerApp {
     // 锁钩机械视窗
     const lockWin = $('lockWindow');
     const isUnlocked = this.sim.handleLifted || this.sim.doorState !== 'closed';
-    lockWin.textContent = isUnlocked ? 'UNLOCKED' : 'LOCKED';
-    lockWin.className = `lock-window ${isUnlocked ? 'unlocked' : 'locked'}`;
+    lockWin.textContent = isUnlocked ? 'UNLOCK' : 'LOCKED';
+    lockWin.className = `hs-lock-window ${isUnlocked ? 'unlocked' : 'locked'}`;
 
     // 双指示灯
     $('cabinPressureLamp').classList.toggle('active-red', this.cfg.residualPressure);
@@ -869,23 +871,40 @@ class A320DitchingTrainerApp {
     // 舱门手柄状态
     $('doorHandleBtn').classList.toggle('lifted', this.sim.handleLifted);
 
-    // 滑梯预位杆与安全销
+    // 滑梯预位杆与安全销（实拍照片遮罩：安全销插着时透出原图红色 REMOVE BEFORE FLIGHT 飘带；拔出后无缝遮罩并显示预位杆状态）
+    const mask = $('armingPhotoMask');
+    if (mask) mask.classList.toggle('pin-removed', !this.sim.safetyPinInserted);
+
+    const leverVis = $('armingLeverVisual');
+    if (leverVis) leverVis.className = `arming-lever-visual ${this.sim.slideArmed ? 'armed' : 'disarmed'}`;
+
     const armPill = $('armingStatusPill');
-    armPill.textContent = this.sim.slideArmed ? 'ARMED (已预位)' : 'DISARMED (未预位)';
+    armPill.textContent = this.sim.slideArmed ? 'ARMED' : 'DISARM';
     armPill.className = `arming-status-pill ${this.sim.slideArmed ? 'armed' : 'disarmed'}`;
 
+    const armTag = $('armingTagText');
+    if (armTag) armTag.textContent = this.sim.slideArmed ? '预位杆 · ARMED' : '预位杆 · DISARMED';
+
     const lever = $('armingLeverBtn');
-    lever.className = `arming-lever ${this.sim.slideArmed ? 'armed' : 'disarmed'}`;
+    lever.className = `hs-arming-lever ${this.sim.slideArmed ? 'armed' : 'disarmed'}`;
 
     const pin = $('safetyPinBtn');
-    pin.className = `safety-pin ${this.sim.safetyPinInserted ? 'inserted' : 'stowed'}`;
-    $('safetyPinText').textContent = this.sim.safetyPinInserted ? '安全销已插锁（点击拔出）' : '安全销已收纳';
+    pin.className = `hs-safety-pin ${this.sim.safetyPinInserted ? 'inserted' : 'stowed'}`;
+    $('safetyPinText').textContent = this.sim.safetyPinInserted ? '点击拔出安全销' : '安全销已收纳';
 
     // 辅助抓手
     $('assistHandleBtn').classList.toggle('gripped', this.sim.assistGripped);
-    $('assistBadge').textContent = this.sim.assistGripped ? '✓ 已抓稳' : '未抓持';
+    $('assistBadge').textContent = this.sim.assistGripped ? '✓ 已抓稳' : '辅助抓手';
     $('actGripBtn').classList.toggle('active', this.sim.assistGripped);
     $('actGripLabel').textContent = this.sim.assistGripped ? '已抓稳辅助抓手' : '紧抓辅助抓手';
+
+    // 实景角标状态
+    const hud = $('hudDoorSummary');
+    if (hud) {
+      const doorTxt = this.sim.doorState === 'open' ? '门已开启' : this.sim.doorState === 'ajar_manual_push' ? '推门中' : '门关闭';
+      const armTxt = this.sim.slideArmed ? '已预位 ARMED' : '未预位 DISARMED';
+      hud.textContent = `${doorTxt} · ${armTxt}`;
+    }
 
     // 助力失效人工推门进度
     const pushOverlay = $('manualPushOverlay');

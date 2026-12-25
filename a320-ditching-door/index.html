@@ -15,7 +15,7 @@
         <div class="brand-icon" aria-hidden="true">✈</div>
         <div>
           <h1 class="brand-title">客舱应急开门特情训练系统 <span class="badge-ditching">水上迫降 Ditching</span></h1>
-          <div class="aircraft-switcher" id="aircraftSwitcher" title="预留多机型架构，当前聚焦 A320 1L 门"></div>
+          <div class="aircraft-switcher" id="aircraftSwitcher" title="预留多机型架构，当前聚焦 A320 实拍主客舱门"></div>
         </div>
       </div>
 
@@ -37,7 +37,7 @@
       </div>
     </header>
 
-    <!-- 主工作区：左侧第一人称客舱交互 + 右侧教员特情台(IOS)与评估 -->
+    <!-- 主工作区：左侧第一人称实拍客舱门交互 + 右侧教员特情台(IOS)与评估 -->
     <main class="workspace">
       <!-- 左侧：第一人称客舱交互主舞台 -->
       <section class="stage-column">
@@ -53,41 +53,29 @@
         <!-- 实时动态提示 / 口令字幕 -->
         <div class="toast-banner hidden" id="toastBanner" role="status" aria-live="polite"></div>
 
-        <!-- 第一人称客舱内部实景舱门容器 -->
+        <!-- 第一人称实拍客舱内部容器 -->
         <div class="cabin-viewport" id="cabinViewport">
           <!-- 客舱环境特效层（断电、浓烟、紧急频闪） -->
           <div class="cabin-blackout-layer" id="blackoutLayer"></div>
           <div class="cabin-smoke-layer" id="smokeLayer"></div>
           <div class="cabin-strobe-layer" id="strobeLayer"></div>
 
-          <!-- 随海况摇晃的客舱主体 -->
+          <!-- 随海况摇晃的实拍客舱主体 -->
           <div class="cabin-rig" id="cabinRig">
-            <!-- 顶棚与紧急出口指示灯 -->
-            <div class="cabin-ceiling">
-              <div class="exit-sign">
-                <span class="exit-sign-en">EXIT</span>
-                <span class="exit-sign-zh">紧急出口 · 1L</span>
-              </div>
-              <div class="ceiling-spot"></div>
-            </div>
+            <div class="real-cabin-stage" id="realCabinStage">
+              <!-- 底层固定实拍客舱环境（厨房隔板、乘务员折叠座椅、门框、地板） -->
+              <img
+                class="cabin-bg-photo"
+                src="assets/a320_door_real.jpg"
+                alt="Airbus A320 客舱门内部实拍视角"
+                draggable="false"
+              />
 
-            <!-- 舱壁与门框主区域 -->
-            <div class="cabin-bulkhead">
-              <!-- 左侧舱壁装饰（前服务间/隔板） -->
-              <div class="side-wall left-wall">
-                <div class="wall-placard">
-                  <div class="placard-title">DOOR 1L</div>
-                  <div class="placard-sub">SLIDE / RAFT</div>
-                  <div class="placard-note">DITCHING CHECK:<br/>WATERLINE BELOW SILL</div>
-                </div>
-                <div class="wall-light-strip"></div>
-              </div>
-
-              <!-- 门框中心（包含门外海面画布 + 可开启的 A320 舱门本体） -->
+              <!-- 门框开口区域（精准对齐实拍照片门扇位置：开门后露出窗外真实海面与黄色滑梯救生筏） -->
               <div class="door-opening-frame" id="doorOpeningFrame">
                 <!-- 1. 门外实时海面与滑梯救生筏视景（开门后显现） -->
                 <div class="exterior-layer">
-                  <canvas id="exteriorCanvas" width="380" height="540"></canvas>
+                  <canvas id="exteriorCanvas" width="380" height="620"></canvas>
                   <div class="exterior-status-pill hidden" id="exteriorStatusPill"></div>
 
                   <!-- 阵风锁状态徽章（门开后可见） -->
@@ -114,132 +102,106 @@
                   </div>
                 </div>
 
-                <!-- 2. 可向左侧外摆开启的 A320 1L 主舱门本体 -->
+                <!-- 2. 像素级无缝对齐的实拍 A320 舱门门扇本体（解锁后向左侧 3D 外摆开启） -->
                 <div class="a320-door" id="a320Door">
-                  <!-- 顶部锁钩状态机械视窗 -->
-                  <div class="door-top-section">
-                    <div class="lock-indicator-housing" title="舱门锁定机械指示窗">
-                      <span class="micro-label">DOOR LOCKING</span>
-                      <div class="lock-window locked" id="lockWindow">LOCKED</div>
-                    </div>
+                  <img
+                    class="door-leaf-photo"
+                    src="assets/a320_door_real.jpg"
+                    alt=""
+                    aria-hidden="true"
+                    draggable="false"
+                  />
+
+                  <!-- 热点 A：顶部真实门锁机械指示窗（Door locking indication） -->
+                  <div class="hs-lock-window locked" id="lockWindow" title="舱门锁定机械指示窗（绿=LOCKED / 红=UNLOCKED）">
+                    LOCKED
                   </div>
 
-                  <!-- 观察窗 + 警示灯簇 -->
-                  <div class="door-window-row">
-                    <!-- 可点击放大的观察窗 -->
-                    <button
-                      id="windowPortalBtn"
-                      class="window-portal"
-                      type="button"
-                      title="点击贴近观察窗评估外部水位与火情"
-                    >
-                      <canvas id="windowCanvas" width="136" height="176"></canvas>
-                      <!-- 解除预位时的警示带 -->
-                      <div class="warning-strap hidden" id="warningStrap">
-                        <span>DISARMED</span>
-                      </div>
-                      <div class="window-hover-hint">👁 点击贴窗观察</div>
-                    </button>
-
-                    <!-- A320 标志性双警示灯（CABIN PRESSURE / SLIDE ARMED） -->
-                    <div class="indicator-cluster">
+                  <!-- 热点 B：精准嵌入真实观察窗位置的实时动态海面视景 -->
+                  <button
+                    id="windowPortalBtn"
+                    class="hs-window-portal"
+                    type="button"
+                    title="点击贴近观察窗评估外部水位与火情"
+                  >
+                    <canvas id="windowCanvas" width="140" height="170"></canvas>
+                    <!-- 解除预位时的警示带 -->
+                    <div class="warning-strap hidden" id="warningStrap">
+                      <span>DISARMED</span>
+                    </div>
+                    <!-- 嵌入观察窗底部边缘的 A320 真实双警示灯（CABIN PRESSURE / SLIDE ARMED） -->
+                    <div class="window-lamps-bar">
                       <div class="ind-lamp" id="cabinPressureLamp" title="客舱余压警示红灯：闪烁表示客舱仍有压差，严禁强开">
-                        <div class="lamp-lens red"></div>
-                        <span class="lamp-text">CABIN<br/>PRESSURE</span>
+                        <span class="lamp-lens red"></span>
+                        <span class="lamp-mini-txt">PRESS</span>
                       </div>
                       <div class="ind-lamp" id="slideArmedLamp" title="滑梯预位白灯：预位且提手柄时亮起提示">
-                        <div class="lamp-lens white"></div>
-                        <span class="lamp-text">SLIDE<br/>ARMED</span>
+                        <span class="lamp-lens white"></span>
+                        <span class="lamp-mini-txt">ARMED</span>
                       </div>
                     </div>
-                  </div>
-
-                  <!-- 中部核心操作区：左/中为大门操作手柄，右为滑梯预位杆与安全销 -->
-                  <div class="door-controls-row">
-                    <!-- 舱门操作手柄（向上抬起开启） -->
-                    <div class="door-handle-assembly">
-                      <div class="micro-label">DOOR CONTROL HANDLE · 向上抬起开启</div>
-                      <button
-                        id="doorHandleBtn"
-                        class="door-control-handle"
-                        type="button"
-                        title="点击向上抬起 A320 舱门操作手柄并推开舱门"
-                      >
-                        <div class="handle-pivot"></div>
-                        <div class="handle-bar">
-                          <span class="handle-arrow">▲ LIFT UP</span>
-                        </div>
-                      </button>
-                    </div>
-
-                    <!-- 滑梯预位机构（预位杆 + 红色安全销） -->
-                    <div class="arming-assembly">
-                      <div class="micro-label">SLIDE ARMING</div>
-                      <div class="arming-body">
-                        <div class="arming-status-pill armed" id="armingStatusPill">ARMED</div>
-
-                        <button
-                          id="armingLeverBtn"
-                          class="arming-lever armed"
-                          type="button"
-                          title="点击切换滑梯预位杆（向下 ARMED / 向上 DISARMED）"
-                        >
-                          <span class="lever-knob"></span>
-                          <span class="lever-guide-up">DISARM</span>
-                          <span class="lever-guide-down">ARMED</span>
-                        </button>
-
-                        <!-- 安全销（插在锁孔中时会锁死预位杆） -->
-                        <button
-                          id="safetyPinBtn"
-                          class="safety-pin stowed"
-                          type="button"
-                          title="安全销：点击拔出或插入锁孔（拔出后才可将预位杆拨至 ARMED）"
-                        >
-                          <span class="pin-ring"></span>
-                          <span class="pin-flag" id="safetyPinText">安全销已收纳</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- 底部滑梯救生筏包（Slide/Raft Bustle）与压力表 -->
-                  <div class="slide-bustle">
-                    <div class="bustle-header">
-                      <span>ESCAPE SLIDE / RAFT CONTAINER</span>
-                      <span class="pressure-gauge" title="滑梯气瓶压力表（指针处于绿色正常区）">
-                        <span class="gauge-dial"><span class="gauge-needle"></span></span>
-                        <span>3000 PSI · OK</span>
-                      </span>
-                    </div>
-                    <div class="bustle-ribs"></div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 右侧舱壁：辅助抓手（Assist Handle）与乘务员站位提示 -->
-              <div class="side-wall right-wall">
-                <div class="assist-handle-zone">
-                  <div class="micro-label">ASSIST HANDLE<br/>辅助抓手</div>
-                  <button
-                    id="assistHandleBtn"
-                    class="assist-handle-btn"
-                    type="button"
-                    title="应急开门前必须一手紧抓辅助抓手，防止被气浪或拥挤旅客冲出机外"
-                  >
-                    <span class="assist-bar"></span>
-                    <span class="assist-badge" id="assistBadge">未抓持</span>
+                    <span class="hotspot-tag tag-window">👁 观察窗</span>
                   </button>
-                </div>
-                <div class="wall-light-strip"></div>
-              </div>
-            </div>
 
-            <!-- 客舱地板荧光撤离指引带 -->
-            <div class="cabin-floor">
-              <div class="floor-path-strip"></div>
-              <div class="floor-sill-plate">DOOR 1L SILL · 门槛</div>
-              <div class="floor-path-strip"></div>
+                  <!-- 热点 C：真实舱门红色操作手柄 + OPEN ↑ 区域 -->
+                  <button
+                    id="doorHandleBtn"
+                    class="hs-door-handle"
+                    type="button"
+                    title="点击沿红色 OPEN ↑ 箭头向上抬起舱门操作手柄并推开舱门"
+                  >
+                    <span class="lifted-handle-visual" aria-hidden="true"></span>
+                    <span class="hotspot-tag tag-handle">▲ 抬起手柄开门</span>
+                  </button>
+
+                  <!-- 热点 D：真实滑梯预位杆（MANUAL / AUTOMATIC）与红色 REMOVE BEFORE FLIGHT 安全销 -->
+                  <div class="hs-arming-zone">
+                    <!-- 当安全销拔出并预位时，用同色航空灰自然遮盖原图上的红色 REMOVE BEFORE FLIGHT 飘带 -->
+                    <div class="arming-photo-mask" id="armingPhotoMask">
+                      <div class="arming-lever-visual" id="armingLeverVisual">
+                        <span class="arming-led-dot"></span>
+                        <span class="arming-status-pill armed" id="armingStatusPill">ARMED</span>
+                      </div>
+                    </div>
+
+                    <button
+                      id="armingLeverBtn"
+                      class="hs-arming-lever armed"
+                      type="button"
+                      title="点击切换滑梯预位杆（向下 AUTOMATIC/ARMED · 向上 MANUAL/DISARMED）"
+                    >
+                      <span class="hotspot-tag tag-arming" id="armingTagText">预位杆 · ARMED</span>
+                    </button>
+
+                    <button
+                      id="safetyPinBtn"
+                      class="hs-safety-pin stowed"
+                      type="button"
+                      title="安全销（REMOVE BEFORE FLIGHT）：点击拔出或插入锁孔"
+                    >
+                      <span class="pin-status-chip" id="safetyPinText">安全销已收纳</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 热点 E：固定在门框右侧（乘务员座椅旁）的真实辅助抓手 Assist Handle -->
+              <button
+                id="assistHandleBtn"
+                class="hs-assist-handle"
+                type="button"
+                title="应急开门前必须一手紧抓门框辅助抓手（Assist Handle），防气浪或拥挤冲出"
+              >
+                <span class="assist-ring"></span>
+                <span class="assist-badge" id="assistBadge">辅助抓手</span>
+              </button>
+
+              <!-- 实拍照片底部来源与实景状态角标 -->
+              <div class="photo-hud-badge">
+                <span>实拍原型：Airbus A320 主客舱门内景</span>
+                <span class="hud-sep">|</span>
+                <span id="hudDoorSummary">门关闭 · 已预位</span>
+              </div>
             </div>
           </div>
         </div>
@@ -280,7 +242,7 @@
         <div id="tabIosContent" class="ios-tab-pane active">
           <div class="ios-blind-box">
             <button id="randomExamBtn" class="btn-random-exam" type="button">🎲 随机抽取水上迫降盲测题</button>
-            <p class="ios-hint-small">自动切入盲测模式并隐藏场景剧透，逼真考验观察窗研判能力</p>
+            <p class="ios-hint-small">自动切入盲测模式并隐藏场景剧透与引导标签，纯实景研判</p>
           </div>
 
           <div class="ios-section">
@@ -365,7 +327,7 @@
   <div class="modal-backdrop hidden" id="windowZoomModal" role="dialog" aria-modal="true" aria-labelledby="zoomModalTitle">
     <div class="modal-card zoom-modal-card">
       <div class="modal-header">
-        <h2 id="zoomModalTitle">👁 1L 舱门观察窗 · 近距离外部环境评估</h2>
+        <h2 id="zoomModalTitle">👁 A320 舱门观察窗 · 近距离外部环境评估</h2>
         <button id="closeZoomBtn" class="modal-close" type="button">✕</button>
       </div>
       <div class="zoom-viewport-frame">

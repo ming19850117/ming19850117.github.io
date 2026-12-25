@@ -9,9 +9,6 @@
   --accent-amber: #f59e0b;
   --accent-red: #ef4444;
   --accent-green: #10b981;
-  --door-ivory: #d7dce2;
-  --door-ivory-dark: #aeb6c1;
-  --door-frame: #273244;
 }
 
 * {
@@ -97,6 +94,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .badge-ditching {
@@ -294,7 +292,7 @@ body {
   top: 94px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 35;
+  z-index: 45;
   padding: 9px 18px;
   border-radius: 999px;
   font-size: 13px;
@@ -306,41 +304,43 @@ body {
 }
 
 .toast-banner.info {
-  background: rgba(14, 116, 144, 0.92);
+  background: rgba(14, 116, 144, 0.94);
   color: #f0f9ff;
   border: 1px solid #38bdf8;
 }
 
 .toast-banner.warn {
-  background: rgba(180, 83, 9, 0.94);
+  background: rgba(180, 83, 9, 0.95);
   color: #fef3c7;
   border: 1px solid #fbbf24;
 }
 
 .toast-banner.danger {
-  background: rgba(185, 28, 28, 0.95);
+  background: rgba(185, 28, 28, 0.96);
   color: #fef2f2;
   border: 1px solid #f87171;
 }
 
 .toast-banner.success {
-  background: rgba(6, 95, 70, 0.94);
+  background: rgba(6, 95, 70, 0.95);
   color: #ecfdf5;
   border: 1px solid #34d399;
 }
 
-/* ===== 客舱第一人称视口 ===== */
+/* ===== 实拍照片客舱主视口 ===== */
 .cabin-viewport {
   position: relative;
   flex: 1;
-  min-height: 550px;
+  min-height: 540px;
   border-radius: 14px;
   overflow: hidden;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  background: radial-gradient(circle at 50% 25%, #2b384e 0%, #141d2c 65%, #0a0f18 100%);
-  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: radial-gradient(circle at center, #182130 0%, #070b12 100%);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.8);
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
 }
 
 .cabin-viewport.shake {
@@ -361,12 +361,12 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 20;
+  z-index: 25;
   transition: opacity 0.45s ease;
 }
 
 .cabin-blackout-layer {
-  background: radial-gradient(circle at 50% 42%, rgba(2, 6, 23, 0.38) 0%, rgba(2, 6, 23, 0.84) 78%);
+  background: radial-gradient(circle at 50% 42%, rgba(2, 6, 23, 0.34) 0%, rgba(2, 6, 23, 0.84) 76%);
   opacity: 0;
 }
 
@@ -376,9 +376,9 @@ body {
 
 .cabin-smoke-layer {
   background:
-    radial-gradient(ellipse at 25% 25%, rgba(203, 213, 225, 0.36) 0%, transparent 60%),
-    radial-gradient(ellipse at 75% 35%, rgba(148, 163, 184, 0.32) 0%, transparent 58%),
-    linear-gradient(180deg, rgba(100, 116, 139, 0.42) 0%, rgba(71, 85, 105, 0.12) 70%);
+    radial-gradient(ellipse at 25% 25%, rgba(203, 213, 225, 0.42) 0%, transparent 60%),
+    radial-gradient(ellipse at 75% 35%, rgba(148, 163, 184, 0.38) 0%, transparent 58%),
+    linear-gradient(180deg, rgba(100, 116, 139, 0.48) 0%, rgba(71, 85, 105, 0.14) 70%);
   opacity: 0;
   filter: blur(8px);
 }
@@ -394,12 +394,12 @@ body {
 }
 
 .cabin-strobe-layer {
-  background: radial-gradient(circle at 50% 10%, rgba(239, 68, 68, 0.22), transparent 60%);
+  background: radial-gradient(circle at 50% 10%, rgba(239, 68, 68, 0.25), transparent 62%);
   opacity: 0;
 }
 
 .cabin-viewport.alarm-strobe .cabin-strobe-layer {
-  animation: alarmFlash 0.9s infinite;
+  animation: alarmFlash 0.85s infinite;
 }
 
 @keyframes alarmFlash {
@@ -407,13 +407,14 @@ body {
   50% { opacity: 0.85; }
 }
 
-/* 客舱随海浪轻微摇晃 */
+/* 客舱随海浪摇晃 */
 .cabin-rig {
-  flex: 1;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  transform-origin: center 70%;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  transform-origin: center 75%;
 }
 
 .cabin-rig.sway-1 {
@@ -434,115 +435,42 @@ body {
   50% { transform: rotate(1.55deg) translateY(-2px); }
 }
 
-/* 顶棚与 EXIT 灯 */
-.cabin-ceiling {
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(180deg, #0c1220, #1e293b);
-  border-bottom: 2px solid #0f172a;
+/* ===== 精确 3:4 实拍舱门照片舞台（与 960x1280 原图 100% 等比，确保所有热点零偏移） ===== */
+.real-cabin-stage {
   position: relative;
-  z-index: 25;
-}
-
-.exit-sign {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 3px 14px;
-  border-radius: 5px;
-  background: #064e3b;
-  border: 1.5px solid #34d399;
-  box-shadow: 0 0 18px rgba(16, 185, 129, 0.65);
-}
-
-.exit-sign-en {
-  font-weight: 900;
-  letter-spacing: 2px;
-  color: #ecfdf5;
-  font-size: 13px;
-}
-
-.exit-sign-zh {
-  font-size: 11px;
-  color: #a7f3d0;
-  font-weight: 600;
-}
-
-/* 舱壁与门框 */
-.cabin-bulkhead {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 1fr minmax(310px, 370px) 1fr;
-  align-items: stretch;
-  padding: 12px 16px 6px;
-  gap: 14px;
-}
-
-.side-wall {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-}
-
-.wall-placard {
-  background: #1e293b;
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  border-radius: 8px;
-  padding: 12px 14px;
-  text-align: center;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  max-width: 155px;
-}
-
-.placard-title {
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  color: #f8fafc;
-}
-
-.placard-sub {
-  font-size: 10px;
-  font-weight: 700;
-  color: #38bdf8;
-  margin-top: 2px;
-}
-
-.placard-note {
-  margin-top: 8px;
-  padding-top: 7px;
-  border-top: 1px dashed rgba(148, 163, 184, 0.25);
-  font-size: 10px;
-  color: #cbd5e1;
-  line-height: 1.45;
-}
-
-.wall-light-strip {
-  position: absolute;
-  bottom: 14px;
-  width: 72%;
-  height: 5px;
-  border-radius: 99px;
-  background: rgba(167, 243, 208, 0.35);
-  box-shadow: 0 0 12px rgba(52, 211, 153, 0.5);
-}
-
-/* 门框开口（3D 透视容器） */
-.door-opening-frame {
-  position: relative;
-  border-radius: 26px 26px 6px 6px;
-  background: #090e17;
-  border: 7px solid #2b3749;
-  box-shadow:
-    inset 0 0 24px rgba(0, 0, 0, 0.85),
-    0 12px 34px rgba(0, 0, 0, 0.65);
+  aspect-ratio: 3 / 4;
+  height: min(680px, calc(100vh - 235px));
+  max-width: 100%;
+  min-height: 510px;
+  border-radius: 12px;
   overflow: hidden;
-  min-height: 465px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: #090e17;
+  user-select: none;
+}
+
+.cabin-bg-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  pointer-events: none;
+}
+
+/* ===== 精准对齐实拍照片门扇开口 ===== */
+.door-opening-frame {
+  position: absolute;
+  left: 26.8%;
+  top: 5.2%;
+  width: 51.4%;
+  height: 87.6%;
+  border-radius: 14px 14px 4px 4px;
+  overflow: hidden;
   perspective: 1200px;
+  z-index: 5;
 }
 
 /* 门外海面与滑梯层 */
@@ -550,6 +478,7 @@ body {
   position: absolute;
   inset: 0;
   z-index: 2;
+  background: #020617;
 }
 
 #exteriorCanvas {
@@ -560,33 +489,33 @@ body {
 
 .exterior-status-pill {
   position: absolute;
-  top: 12px;
+  top: 10px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 5px 12px;
+  padding: 5px 10px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  background: rgba(2, 6, 23, 0.78);
+  background: rgba(2, 6, 23, 0.84);
   color: #f8fafc;
-  border: 1px solid rgba(148, 163, 184, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.5);
   white-space: nowrap;
-  z-index: 5;
+  z-index: 6;
 }
 
 .gust-lock-badge {
   position: absolute;
-  top: 46px;
-  left: 12px;
+  top: 40px;
+  left: 10px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
+  gap: 5px;
+  padding: 4px 8px;
   border-radius: 6px;
-  background: rgba(6, 78, 59, 0.88);
+  background: rgba(6, 78, 59, 0.9);
   border: 1px solid #34d399;
   color: #d1fae5;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   z-index: 6;
 }
@@ -598,23 +527,23 @@ body {
   background: #34d399;
 }
 
-/* 红色人工充气手柄（暴露在门框右侧门槛旁） */
+/* 红色人工充气手柄（门开后暴露在门框右侧） */
 .manual-inflate-handle {
   position: absolute;
-  right: 12px;
-  bottom: 58px;
+  right: 8px;
+  bottom: 48px;
   z-index: 12;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 10px 11px;
+  gap: 3px;
+  padding: 8px 9px;
   border-radius: 10px;
   background: linear-gradient(180deg, #ef4444, #b91c1c);
   border: 2px solid #fecaca;
   color: #fff;
   cursor: pointer;
-  box-shadow: 0 0 20px rgba(239, 68, 68, 0.75);
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.8);
   animation: pulseInflate 1.2s ease-in-out infinite;
 }
 
@@ -623,7 +552,7 @@ body {
   background: #475569;
   border-color: #94a3b8;
   box-shadow: none;
-  opacity: 0.78;
+  opacity: 0.8;
 }
 
 @keyframes pulseInflate {
@@ -632,17 +561,17 @@ body {
 }
 
 .mih-strap {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 900;
   letter-spacing: 1px;
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 4px;
   background: #fef08a;
   color: #991b1b;
 }
 
 .mih-label {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
 }
 
@@ -651,25 +580,25 @@ body {
   position: absolute;
   inset: 0;
   z-index: 15;
-  background: rgba(2, 6, 23, 0.68);
+  background: rgba(2, 6, 23, 0.72);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 20px;
+  padding: 16px;
   text-align: center;
 }
 
 .push-alert {
   color: #fde68a;
   font-weight: 800;
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .push-bar-track {
-  width: 210px;
-  height: 12px;
+  width: 82%;
+  height: 11px;
   background: #1e293b;
   border-radius: 99px;
   overflow: hidden;
@@ -684,12 +613,12 @@ body {
 }
 
 .btn-push-door {
-  padding: 11px 20px;
+  padding: 10px 16px;
   border-radius: 10px;
   border: 2px solid #fbbf24;
   background: linear-gradient(180deg, #d97706, #b45309);
   color: #fff;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 6px 18px rgba(217, 119, 6, 0.45);
@@ -699,21 +628,12 @@ body {
   transform: scale(0.96);
 }
 
-/* ===== A320 舱门本体 ===== */
+/* ===== 实拍门扇本体（像素级对齐背景原图，开门时 3D 向左外摆） ===== */
 .a320-door {
   position: absolute;
   inset: 0;
   z-index: 10;
-  background: linear-gradient(180deg, #e2e6ec 0%, #cfd6df 48%, #bcc5d1 100%);
-  border-radius: 20px 20px 4px 4px;
-  padding: 12px 14px 10px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  color: #1e293b;
-  box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.75),
-    inset 0 -4px 10px rgba(15, 23, 42, 0.25);
+  overflow: hidden;
   transform-origin: left center;
   transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
 }
@@ -723,158 +643,159 @@ body {
 }
 
 .a320-door.open {
-  transform: rotateY(-78deg) translateX(-78%);
+  transform: rotateY(-78deg) translateX(-82%);
   pointer-events: none;
-  opacity: 0.35;
+  opacity: 0.28;
 }
 
-.micro-label {
-  font-size: 9.5px;
+/* 精确反算偏移，与外层 cabin-bg-photo 无缝融合 */
+.door-leaf-photo {
+  position: absolute;
+  width: 194.5525%;
+  height: 114.1553%;
+  left: -52.1401%;
+  top: -5.9361%;
+  max-width: none;
+  display: block;
+  pointer-events: none;
+}
+
+/* ===== 通用引导标签（盲测考核模式自动隐藏） ===== */
+.hotspot-tag {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.6px;
-  color: #475569;
-  text-transform: uppercase;
-  margin-bottom: 4px;
+  white-space: nowrap;
+  background: rgba(2, 6, 23, 0.84);
+  color: #e0f2fe;
+  border: 1px solid rgba(56, 189, 248, 0.7);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  transition: opacity 0.2s ease;
 }
 
-/* 顶部锁定视窗 */
-.door-top-section {
-  display: flex;
-  justify-content: center;
+.cabin-viewport.exam-mode .hotspot-tag {
+  opacity: 0;
 }
 
-.lock-indicator-housing {
-  background: #334155;
-  padding: 4px 12px 6px;
-  border-radius: 8px;
-  text-align: center;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
-}
-
-.lock-indicator-housing .micro-label {
-  color: #cbd5e1;
-  font-size: 8.5px;
-  margin-bottom: 2px;
-}
-
-.lock-window {
+/* ===== 热点 A：真实顶部门锁指示窗（Door locking indication） ===== */
+.hs-lock-window {
+  position: absolute;
+  left: 71.2%;
+  top: 19.8%;
+  width: 8.6%;
+  height: 2.1%;
+  border-radius: 3px;
   font-family: ui-monospace, SFMono-Regular, monospace;
-  font-size: 11px;
+  font-size: 7.5px;
   font-weight: 900;
-  padding: 2px 10px;
-  border-radius: 4px;
-  letter-spacing: 1px;
+  display: grid;
+  place-items: center;
+  letter-spacing: 0.2px;
+  box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.5);
+  z-index: 12;
 }
 
-.lock-window.locked {
+.hs-lock-window.locked {
   background: #10b981;
   color: #022c22;
 }
 
-.lock-window.unlocked {
+.hs-lock-window.unlocked {
   background: #ef4444;
   color: #fff;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
 }
 
-/* 观察窗 + 指示灯行 */
-.door-window-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin: 4px 0;
-}
-
-.window-portal {
-  position: relative;
-  width: 136px;
-  height: 176px;
-  border-radius: 44px;
-  border: 6px solid #475569;
+/* ===== 热点 B：嵌入真实观察窗位置的实时动态海面视景 ===== */
+.hs-window-portal {
+  position: absolute;
+  left: 18.2%;
+  top: 37.2%;
+  width: 18.0%;
+  height: 9.8%;
+  border-radius: 8px;
+  border: 2.5px solid #475569;
   background: #020617;
-  overflow: hidden;
-  cursor: pointer;
   padding: 0;
+  overflow: visible;
+  cursor: pointer;
+  z-index: 14;
   box-shadow:
-    inset 0 0 14px rgba(0, 0, 0, 0.9),
-    0 4px 12px rgba(15, 23, 42, 0.35);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+    inset 0 2px 8px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.2);
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
 }
 
-.window-portal:hover {
-  transform: scale(1.03);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.75), 0 6px 18px rgba(15, 23, 42, 0.45);
+.hs-window-portal:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.9), 0 6px 16px rgba(0, 0, 0, 0.6);
 }
 
 #windowCanvas {
   width: 100%;
   height: 100%;
   display: block;
+  border-radius: 5px;
+}
+
+.tag-window {
+  top: -22px;
 }
 
 .warning-strap {
   position: absolute;
-  left: -12px;
-  right: -12px;
-  top: 44%;
-  height: 22px;
-  background: repeating-linear-gradient(45deg, #dc2626, #dc2626 10px, #b91c1c 10px, #b91c1c 20px);
-  border-top: 1.5px solid #fecaca;
-  border-bottom: 1.5px solid #fecaca;
+  left: -4px;
+  right: -4px;
+  top: 36%;
+  height: 15px;
+  background: repeating-linear-gradient(45deg, #dc2626, #dc2626 7px, #b91c1c 7px, #b91c1c 14px);
+  border-top: 1px solid #fecaca;
+  border-bottom: 1px solid #fecaca;
   display: flex;
   align-items: center;
   justify-content: center;
-  transform: rotate(-8deg);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+  transform: rotate(-7deg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
 }
 
 .warning-strap span {
-  font-size: 9.5px;
+  font-size: 7.5px;
   font-weight: 900;
   color: #fff;
-  letter-spacing: 1.2px;
+  letter-spacing: 0.6px;
 }
 
-.window-hover-hint {
+/* 观察窗底部双警示灯（真实 A320 余压红灯 / 预位白灯位置） */
+.window-lamps-bar {
   position: absolute;
-  bottom: 8px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(2, 6, 23, 0.8);
-  color: #e0f2fe;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 99px;
-  white-space: nowrap;
-  border: 1px solid rgba(56, 189, 248, 0.5);
-}
-
-/* 警示灯簇 */
-.indicator-cluster {
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  background: #1e293b;
-  padding: 9px 8px;
-  border-radius: 10px;
-  border: 1.5px solid #475569;
-  width: 78px;
+  justify-content: space-between;
+  padding: 2px 3px;
+  background: rgba(2, 6, 23, 0.72);
+  border-radius: 0 0 5px 5px;
+  pointer-events: none;
 }
 
 .ind-lamp {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  text-align: center;
+  gap: 2px;
 }
 
 .lamp-lens {
-  width: 24px;
-  height: 16px;
-  border-radius: 4px;
-  border: 1.5px solid #0f172a;
+  width: 9px;
+  height: 7px;
+  border-radius: 2px;
+  border: 1px solid #0f172a;
 }
 
 .lamp-lens.red {
@@ -885,121 +806,143 @@ body {
   background: #334155;
 }
 
+.lamp-mini-txt {
+  font-size: 6px;
+  font-weight: 800;
+  color: #cbd5e1;
+  letter-spacing: 0.2px;
+}
+
 .ind-lamp.active-red .lamp-lens.red {
   background: #ef4444;
-  box-shadow: 0 0 16px #ef4444, 0 0 6px #fecaca inset;
-  animation: flashPressure 0.55s infinite;
+  box-shadow: 0 0 14px 4px rgba(239, 68, 68, 0.95), 0 0 4px #fff inset;
+  animation: flashPressure 0.5s infinite;
 }
 
 @keyframes flashPressure {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.25; }
+  50% { opacity: 0.2; }
 }
 
 .ind-lamp.active-white .lamp-lens.white {
-  background: #f8fafc;
-  box-shadow: 0 0 14px #fff, 0 0 6px #bae6fd;
+  background: #ffffff;
+  box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.9);
 }
 
-.lamp-text {
-  font-size: 8.5px;
-  font-weight: 800;
-  color: #cbd5e1;
-  line-height: 1.15;
+/* ===== 热点 C：真实红色舱门操作手柄 + OPEN ↑ 区域 ===== */
+.hs-door-handle {
+  position: absolute;
+  left: 24.4%;
+  top: 24.4%;
+  width: 30.2%;
+  height: 29.8%;
+  background: transparent;
+  border: 2px dashed transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  z-index: 15;
+  transition: border-color 0.16s ease, background 0.16s ease;
 }
 
-/* 中部核心操作行 */
-.door-controls-row {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 10px;
-  align-items: stretch;
-  background: rgba(15, 23, 42, 0.08);
-  border: 1px solid rgba(100, 116, 139, 0.35);
-  border-radius: 12px;
-  padding: 8px 10px;
+.hs-door-handle:hover {
+  border-color: rgba(251, 191, 36, 0.88);
+  background: rgba(251, 191, 36, 0.12);
 }
 
-.door-handle-assembly {
+.tag-handle {
+  bottom: -22px;
+  background: rgba(180, 83, 9, 0.92);
+  border-color: #fbbf24;
+  color: #fef3c7;
+}
+
+.lifted-handle-visual {
+  position: absolute;
+  left: 6%;
+  bottom: 4%;
+  width: 56%;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ef4444, #b91c1c);
+  border: 1.5px solid #fecaca;
+  opacity: 0;
+  transform-origin: right center;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.85);
+}
+
+.hs-door-handle.lifted .lifted-handle-visual {
+  opacity: 1;
+  transform: translateY(-62px) rotate(14deg);
+}
+
+/* ===== 热点 D：真实滑梯预位杆 + 红色 REMOVE BEFORE FLIGHT 安全销 ===== */
+.hs-arming-zone {
+  position: absolute;
+  left: 64.2%;
+  top: 29.0%;
+  width: 14.8%;
+  height: 21.8%;
+  z-index: 16;
+}
+
+/* 航空灰无缝遮罩：当安全销拔出后盖住原图上的红色 REMOVE BEFORE FLIGHT 飘带 */
+.arming-photo-mask {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #c7cac9 0%, #bdbfbe 42%, #b6b8b7 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-}
-
-.door-control-handle {
-  position: relative;
-  height: 68px;
-  border-radius: 10px;
-  border: 2px solid #475569;
-  background: linear-gradient(180deg, #94a3b8, #64748b);
-  cursor: pointer;
-  display: flex;
   align-items: center;
-  padding: 0 10px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  padding-top: 8px;
 }
 
-.door-control-handle:hover {
-  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.65);
+.arming-photo-mask.pin-removed {
+  opacity: 0.97;
 }
 
-.handle-pivot {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #f1f5f9, #475569);
-  border: 2px solid #1e293b;
-  flex-shrink: 0;
-}
-
-.handle-bar {
-  flex: 1;
-  height: 22px;
-  margin-left: -4px;
-  border-radius: 4px 10px 10px 4px;
-  background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 60%, #94a3b8 100%);
-  border: 2px solid #334155;
+.arming-lever-visual {
+  width: 78%;
+  height: 52%;
+  border-radius: 5px;
+  background: #334155;
+  border: 1.5px solid #64748b;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  transform-origin: left center;
-  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
-  box-shadow: 0 3px 6px rgba(15, 23, 42, 0.35);
+  gap: 3px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55);
+  transition: transform 0.22s ease;
 }
 
-.door-control-handle.lifted .handle-bar {
-  transform: rotate(-42deg);
-  background: linear-gradient(180deg, #fde047, #eab308);
+.arming-lever-visual.armed {
+  transform: translateY(14px);
+  border-color: #10b981;
 }
 
-.handle-arrow {
-  font-size: 10px;
-  font-weight: 900;
-  color: #0f172a;
-  letter-spacing: 0.5px;
+.arming-led-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
 }
 
-/* 滑梯预位杆与安全销 */
-.arming-assembly {
-  display: flex;
-  flex-direction: column;
-}
-
-.arming-body {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
+.arming-lever-visual.disarmed .arming-led-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b;
 }
 
 .arming-status-pill {
-  font-size: 10px;
+  font-size: 7.5px;
   font-weight: 900;
-  padding: 2px 8px;
-  border-radius: 4px;
-  letter-spacing: 0.8px;
-  width: 100%;
-  text-align: center;
+  padding: 1px 4px;
+  border-radius: 3px;
 }
 
 .arming-status-pill.armed {
@@ -1012,233 +955,154 @@ body {
   color: #451a03;
 }
 
-.arming-lever {
-  position: relative;
-  width: 100%;
-  height: 36px;
-  border-radius: 7px;
-  background: #334155;
-  border: 1.5px solid #1e293b;
+.hs-arming-lever {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 48%;
+  background: transparent;
+  border: 2px dashed transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.hs-arming-lever:hover {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.tag-arming {
+  top: -22px;
+}
+
+.hs-safety-pin {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: -2%;
+  height: 50%;
+  background: transparent;
+  border: 2px dashed transparent;
+  border-radius: 6px;
   cursor: pointer;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 7px;
-  color: #cbd5e1;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 2px;
+}
+
+.hs-safety-pin:hover {
+  border-color: #f87171;
+  background: rgba(239, 68, 68, 0.16);
+}
+
+.hs-safety-pin.inserted {
+  border-color: rgba(248, 113, 113, 0.85);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+}
+
+.pin-status-chip {
   font-size: 8.5px;
   font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 99px;
+  white-space: nowrap;
+  background: rgba(15, 23, 42, 0.86);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.45);
 }
 
-.lever-knob {
-  position: absolute;
-  left: 4px;
-  top: 4px;
-  bottom: 4px;
-  width: 44%;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #f8fafc, #94a3b8);
-  border: 1.5px solid #0f172a;
-  transition: transform 0.22s ease, background 0.2s ease;
-}
-
-.arming-lever.armed .lever-knob {
-  transform: translateX(108%);
-  background: linear-gradient(180deg, #34d399, #059669);
-}
-
-.arming-lever.disarmed .lever-knob {
-  transform: translateX(0%);
-  background: linear-gradient(180deg, #fbbf24, #d97706);
-}
-
-.safety-pin {
-  width: 100%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 4px 6px;
-  border-radius: 6px;
-  font-size: 10px;
-  font-weight: 700;
-  cursor: pointer;
-  border: 1px solid #475569;
-  transition: all 0.15s ease;
-}
-
-.safety-pin.stowed {
-  background: #e2e8f0;
-  color: #475569;
-}
-
-.safety-pin.inserted {
+.hs-safety-pin.inserted .pin-status-chip {
   background: #dc2626;
   color: #fff;
   border-color: #fecaca;
-  box-shadow: 0 0 10px rgba(220, 38, 38, 0.55);
 }
 
-.pin-ring {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: 2px solid currentColor;
-}
-
-/* 底部滑梯包 */
-.slide-bustle {
-  background: linear-gradient(180deg, #cbd3dd 0%, #b4becb 100%);
-  border: 2px solid #94a3b8;
-  border-radius: 10px;
-  padding: 8px 10px;
-  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2), inset 0 2px 3px rgba(255, 255, 255, 0.65);
-}
-
-.bustle-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 9px;
-  font-weight: 800;
-  color: #334155;
-  margin-bottom: 6px;
-}
-
-.pressure-gauge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: #1e293b;
-  color: #86efac;
-  padding: 2px 6px;
-  border-radius: 99px;
-  font-size: 8.5px;
-}
-
-.gauge-dial {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: conic-gradient(#ef4444 0deg 80deg, #10b981 80deg 260deg, #ef4444 260deg 360deg);
-  position: relative;
-  display: inline-block;
-}
-
-.gauge-needle {
+/* ===== 热点 E：固定门框右侧的真实辅助抓手 Assist Handle ===== */
+.hs-assist-handle {
   position: absolute;
-  width: 2px;
-  height: 5px;
-  background: #fff;
-  left: 5px;
-  top: 1px;
-  transform-origin: bottom center;
-  transform: rotate(20deg);
-}
-
-.bustle-ribs {
-  height: 22px;
-  border-radius: 6px;
-  background: repeating-linear-gradient(
-    90deg,
-    rgba(71, 85, 105, 0.14),
-    rgba(71, 85, 105, 0.14) 10px,
-    rgba(255, 255, 255, 0.28) 10px,
-    rgba(255, 255, 255, 0.28) 20px
-  );
-}
-
-/* 右侧辅助抓手 */
-.assist-handle-zone {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.assist-handle-zone .micro-label {
-  color: #cbd5e1;
-}
-
-.assist-handle-btn {
-  width: 72px;
-  height: 165px;
-  border-radius: 16px;
-  background: #1e293b;
-  border: 2px solid #475569;
+  left: 79.4%;
+  top: 27.4%;
+  width: 6.4%;
+  height: 11.4%;
+  z-index: 18;
+  background: transparent;
+  border: 2px solid rgba(56, 189, 248, 0.55);
+  border-radius: 12px;
   cursor: pointer;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 10px 6px;
-  transition: all 0.2s ease;
+  transition: all 0.18s ease;
 }
 
-.assist-handle-btn:hover {
+.hs-assist-handle:hover {
   border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.16);
 }
 
-.assist-handle-btn.gripped {
-  background: rgba(16, 185, 129, 0.2);
+.hs-assist-handle.gripped {
   border-color: #34d399;
-  box-shadow: 0 0 22px rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.28);
+  box-shadow: 0 0 22px rgba(16, 185, 129, 0.75);
 }
 
-.assist-bar {
-  width: 18px;
-  height: 92px;
-  border-radius: 99px;
-  background: linear-gradient(90deg, #94a3b8, #f1f5f9, #64748b);
-  border: 2px solid #0f172a;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+.assist-ring {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2.5px solid #38bdf8;
+  opacity: 0.7;
 }
 
-.assist-handle-btn.gripped .assist-bar {
-  background: linear-gradient(90deg, #10b981, #a7f3d0, #059669);
+.hs-assist-handle.gripped .assist-ring {
+  background: #10b981;
+  border-color: #ecfdf5;
+  opacity: 1;
 }
 
 .assist-badge {
-  font-size: 10.5px;
-  font-weight: 800;
-  color: #cbd5e1;
-}
-
-.assist-handle-btn.gripped .assist-badge {
-  color: #6ee7b7;
-}
-
-/* 地板门槛与荧光指引带 */
-.cabin-floor {
-  height: 30px;
-  background: linear-gradient(180deg, #1e293b, #0f172a);
-  border-top: 2px solid #334155;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  padding: 0 18px;
-  gap: 14px;
-  position: relative;
-  z-index: 25;
-}
-
-.floor-path-strip {
-  height: 5px;
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 7px;
   border-radius: 99px;
-  background: linear-gradient(90deg, rgba(167, 243, 208, 0.15), #6ee7b7, rgba(167, 243, 208, 0.15));
-  box-shadow: 0 0 12px rgba(110, 231, 183, 0.65);
+  font-size: 9.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  background: rgba(2, 6, 23, 0.85);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.5);
 }
 
-.floor-sill-plate {
-  font-family: ui-monospace, SFMono-Regular, monospace;
+.hs-assist-handle.gripped .assist-badge {
+  background: #065f46;
+  color: #a7f3d0;
+  border-color: #34d399;
+}
+
+/* 底部实拍照片角标 */
+.photo-hud-badge {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  z-index: 22;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(2, 6, 23, 0.74);
+  border: 1px solid rgba(148, 163, 184, 0.35);
   font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  color: #e2e8f0;
-  padding: 2px 12px;
-  border-radius: 4px;
-  background: #334155;
+  color: #cbd5e1;
+  backdrop-filter: blur(4px);
+}
+
+.hud-sep {
+  opacity: 0.45;
 }
 
 /* ===== 底部乘务员决策栏 ===== */
@@ -1815,14 +1679,16 @@ body {
     border-left: none;
     border-top: 1px solid var(--border-subtle);
   }
+  .real-cabin-stage {
+    height: min(620px, 76vh);
+  }
 }
 
 @media (max-width: 680px) {
-  .cabin-bulkhead {
-    grid-template-columns: 1fr;
-  }
-  .side-wall.left-wall {
-    display: none;
+  .real-cabin-stage {
+    height: auto;
+    width: 100%;
+    min-height: 440px;
   }
   .crew-action-bar {
     grid-template-columns: repeat(2, 1fr);
