@@ -38,97 +38,168 @@
 
   <main class="main-container">
     <!-- =================================================================== -->
-    <!-- 视图一：A320 翼上应急出口（Type III）机外环境研判（决定开 / 不开门） -->
+    <!-- 视图一：A320 翼上应急出口（Type III）· 水上迫降专项实景研判           -->
     <!-- =================================================================== -->
     <section id="view-overwing" class="view active">
-      <!-- 顶部情景胶囊条（与防冲击课件同款横向切换栏） -->
+      <!-- 顶部 5 大水上迫降情景胶囊条（同防冲击课件横向切换栏） -->
       <div class="scenario-bar" id="owScenarioBar"></div>
 
       <div class="lab-grid">
-        <!-- 左侧：实拍 A320 翼上出口 + 椭圆窗内实时动态机翼外景 + 双大决策按钮 -->
+        <!-- 左侧：实拍翼上出口 + 高清实拍合成机翼海面主视口 + 4 联圆形细节放大镜 -->
         <div class="card">
           <div class="stage-header">
             <div class="direction-badge">
-              <span>🪟 A320 翼上应急出口 (Type III)</span>
-              <span class="direction-sub">仅需研判机外情况，决定开 / 不开门</span>
+              <span>🪟 A320 翼上出口 · 水上迫降专项</span>
+              <span class="direction-sub">观窗外实景，决断开 / 不开门</span>
             </div>
             <div class="stage-quick-btns">
-              <button class="mini-btn warn" id="owQuizStartBtn" type="button">🎯 开启 7 题盲测排雷</button>
+              <button class="mini-btn warn" id="owQuizStartBtn" type="button">🎯 开启 5 题水上盲测排雷</button>
               <button class="mini-btn primary" id="owRandomBtn" type="button">🎲 随机抽一题</button>
             </div>
           </div>
 
-          <div class="photo-stage-shell">
-            <div class="overwing-stage" id="overwingStage">
-              <!-- 实拍 A320 翼上出口原图（825x1100，3:4 比例） -->
-              <img
-                class="overwing-photo"
-                src="assets/a320_overwing_real.jpg"
-                alt="Airbus A320 翼上应急出口内部实拍"
-                draggable="false"
-              />
-              <!-- 精准嵌入真实椭圆舷窗位置的 60fps 动态机翼视景画布 -->
-              <div class="overwing-window-slot" id="owWindowSlot" title="观察窗外机翼与地面/海面状况">
-                <canvas id="owWindowCanvas" width="320" height="410"></canvas>
+          <!-- 16:9 航空实景双视口舞台（左：实拍翼上出口内景；右：贴窗高清实拍机翼海面 + SVG 引线标注） -->
+          <div class="ow-hero-stage" id="overwingStage">
+            <div class="ow-stage-banner">
+              <span class="hint-pill" id="owFloatHint">👀 点击下方 4 处细节放大图核查机外水位、火情与机翼状态</span>
+            </div>
+
+            <div class="ow-dual-visual">
+              <!-- 左：真实 A320 翼上出口实拍照片（含椭圆窗内实时合成画面） -->
+              <div class="ow-cabin-frame">
+                <img
+                  class="overwing-photo"
+                  src="assets/a320_overwing_real.jpg"
+                  alt="Airbus A320 翼上应急出口内部实拍"
+                  draggable="false"
+                />
+                <div class="overwing-window-slot" id="owWindowSlot">
+                  <canvas id="owWindowCanvas" width="240" height="310"></canvas>
+                </div>
+                <span class="ow-frame-tag">实拍内景视角</span>
               </div>
-              <!-- 顶部状态提示条 -->
-              <div class="stage-float-hint" id="owFloatHint">👀 请仔细观察窗外机翼、火情与水位，决定是否开启此出口</div>
-              <!-- 决策后的盾牌横幅（与防冲击课件同款安全/危险横幅） -->
-              <div class="impact-shield-banner" id="owShieldBanner"></div>
+
+              <!-- 右：高清实拍合成机翼与海面贴窗特写（带防冲击同款 SVG 编号引线标注） -->
+              <div class="ow-exterior-frame">
+                <canvas id="owHeroCanvas" width="640" height="440"></canvas>
+                <svg class="ow-callout-svg" viewBox="0 0 640 440" preserveAspectRatio="none" id="owCalloutSvg">
+                  <!-- ① 水线高度 -->
+                  <line x1="120" y1="315" x2="225" y2="258" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="5 3" />
+                  <circle cx="225" cy="258" r="5" fill="#1d6feb" stroke="#ffffff" stroke-width="2" />
+                  <rect x="26" y="302" width="104" height="26" rx="13" fill="rgba(15,37,68,0.88)" stroke="#93c5fd" stroke-width="1.5" />
+                  <text x="78" y="319" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">① 水线高度</text>
+
+                  <!-- ② 火情与浓烟 -->
+                  <line x1="520" y1="92" x2="430" y2="145" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="5 3" />
+                  <circle cx="430" cy="145" r="5" fill="#1d6feb" stroke="#ffffff" stroke-width="2" />
+                  <rect x="486" y="70" width="124" height="26" rx="13" fill="rgba(15,37,68,0.88)" stroke="#93c5fd" stroke-width="1.5" />
+                  <text x="548" y="87" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">② 海面火情浓烟</text>
+
+                  <!-- ③ 机翼与黄色挂环 -->
+                  <line x1="470" y1="348" x2="340" y2="295" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="5 3" />
+                  <circle cx="340" cy="295" r="5" fill="#1d6feb" stroke="#ffffff" stroke-width="2" />
+                  <rect x="444" y="338" width="166" height="26" rx="13" fill="rgba(15,37,68,0.88)" stroke="#93c5fd" stroke-width="1.5" />
+                  <text x="527" y="355" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">③ 机翼与救生绳挂环</text>
+                </svg>
+                <span class="ow-frame-tag">贴窗机外实景（A320 实拍机翼 + 真实海面）</span>
+              </div>
+            </div>
+
+            <!-- 决策后的盾牌横幅（与防冲击课件同款） -->
+            <div class="impact-shield-banner" id="owShieldBanner"></div>
+          </div>
+
+          <!-- 「防冲击姿势」同款：4 联圆形高清细节放大镜（实时同步当前水上迫降特情） -->
+          <div class="loupe-strip-wrap">
+            <div class="loupe-strip-title">
+              <span>🔍 水上迫降 4 大核查细节放大图（与上方编号 ①～③ 及拉手一一对应）</span>
+              <small>点击任意细节放大图可在右侧聚焦核对</small>
+            </div>
+            <div class="loupe-grid" id="owLoupeGrid">
+              <button type="button" class="loupe-card active" data-ow-loupe="0" id="owLoupeCard0">
+                <span class="loupe-num">1</span>
+                <div class="loupe-circle ow-canvas-loupe"><canvas id="owLoupeWaterCanvas" width="160" height="160"></canvas></div>
+                <div class="loupe-label">水线高度</div>
+                <div class="loupe-sub" id="owLoupeSub0">海面低于机翼</div>
+              </button>
+              <button type="button" class="loupe-card" data-ow-loupe="1" id="owLoupeCard1">
+                <span class="loupe-num">2</span>
+                <div class="loupe-circle ow-canvas-loupe"><canvas id="owLoupeFireCanvas" width="160" height="160"></canvas></div>
+                <div class="loupe-label">火情与浓烟</div>
+                <div class="loupe-sub" id="owLoupeSub1">无明火无黑烟</div>
+              </button>
+              <button type="button" class="loupe-card" data-ow-loupe="2" id="owLoupeCard2">
+                <span class="loupe-num">3</span>
+                <div class="loupe-circle ow-canvas-loupe"><canvas id="owLoupeWingCanvas" width="160" height="160"></canvas></div>
+                <div class="loupe-label">翼面与挂环</div>
+                <div class="loupe-sub" id="owLoupeSub2">机翼完整清晰</div>
+              </button>
+              <button type="button" class="loupe-card" data-ow-loupe="3" id="owLoupeCard3">
+                <span class="loupe-num">4</span>
+                <div class="loupe-circle ow-img-hatch"></div>
+                <div class="loupe-label">应急拉手盖</div>
+                <div class="loupe-sub" id="owLoupeSub3">PULL COVER</div>
+              </button>
             </div>
           </div>
 
-          <!-- 底部决策执行栏（二选一大按钮） -->
+          <!-- 底部二选一大决策按钮 -->
           <div class="ow-decision-footer">
             <button class="ow-btn-open" id="owDecideOpenBtn" type="button">
               <span>✅ 确认安全 · 开启翼上出口</span>
-              <small>机翼完好、无火无障碍、水位低于翼面</small>
+              <small>水位低于机翼、无火无烟，引导旅客登翼</small>
             </button>
             <button class="ow-btn-block" id="owDecideBlockBtn" type="button">
               <span>🚫 出口不可用 · 严禁开门封锁</span>
-              <small>存在明火、浓烟、结构断裂或海水淹没</small>
+              <small>海水淹没机翼或海面起火，立即封门分流</small>
             </button>
           </div>
         </div>
 
-        <!-- 右侧：超大机外视景放大镜 + 闯关进度 + 诊断结果卡 -->
+        <!-- 右侧：当前情景简报 + 核查要点卡 + 盲测进度 + 专业诊断结果卡 -->
         <div class="card">
           <div class="panel-body">
             <!-- 盲测排雷进度条（仅闯关模式显示） -->
             <div class="quiz-progress-box hidden" id="owQuizProgressBox">
               <div class="quiz-progress-meta">
-                <span id="owQuizProgressText">盲测闯关：第 1 / 7 题</span>
+                <span id="owQuizProgressText">水上盲测排雷：第 1 / 5 题</span>
                 <strong id="owQuizScoreText">当前得分：0</strong>
               </div>
               <div class="progress-track">
-                <div class="progress-fill" id="owQuizProgressFill" style="width: 14%"></div>
+                <div class="progress-fill" id="owQuizProgressFill" style="width: 20%"></div>
               </div>
             </div>
 
-            <!-- 超大高清窗外放大观察镜 -->
-            <div class="ow-loupe-card">
+            <!-- 当前水上情景说明卡（同防冲击课件右侧 focus-loupe-banner 质感） -->
+            <div class="ow-focus-card">
               <div class="ow-loupe-head">
-                <span class="focus-tag" id="owEnvTag">陆地撤离</span>
-                <span class="ow-loupe-tip">🔍 窗外机翼实时放大观察窗</span>
+                <span class="focus-tag" id="owEnvTag">水上安全</span>
+                <span class="ow-loupe-tip">✈️ Airbus A320 水上迫降专项</span>
               </div>
-              <div class="ow-loupe-canvas-wrap">
-                <canvas id="owLoupeCanvas" width="460" height="270"></canvas>
-              </div>
-              <h3 class="ow-scenario-title" id="owScenarioTitle">情景 1：陆地紧急撤离（机翼完整畅通）</h3>
+              <h3 class="ow-scenario-title" id="owScenarioTitle">情景 1：水上迫降（机翼明显浮于水面之上）</h3>
               <p class="ow-scenario-brief" id="owScenarioBrief"></p>
             </div>
 
-            <!-- 研判要点检查清单（练习模式可见，盲测模式自动隐藏剧透） -->
+            <!-- 选中细节项聚焦解读（点击下方 4 联圆形放大图切换） -->
+            <div class="ow-detail-focus" id="owDetailFocus">
+              <div class="ow-detail-head">
+                <span class="focus-tag" id="owFocusBadge">核查点 ①</span>
+                <strong id="owFocusTitle">水线高度研判</strong>
+              </div>
+              <p id="owFocusDesc">对比海面波浪与 A320 机翼上表面的相对高度：机翼明显露出水面且无涌浪漫过窗口下沿时，才满足水上开启条件。</p>
+            </div>
+
+            <!-- 研判要点检查清单（练习模式可见，盲测模式自动隐藏） -->
             <div class="ow-check-tips" id="owCheckTips">
-              <div class="tips-title">📌 翼上出口开门前 3 秒快速核查口诀</div>
+              <div class="tips-title">📌 水上迫降翼上出口 3 秒核查口诀</div>
               <div class="tips-pills">
-                <span>① 看火烟：有无翼下明火/浓烟</span>
-                <span>② 看翼面：机翼是否完整无障碍</span>
-                <span>③ 看水位：水上迫降须低于翼面</span>
+                <span>① 看水线：机翼必须明显高于海面，严防海水倒灌</span>
+                <span>② 看火烟：排查翼外海面有无燃油明火与黑烟</span>
+                <span>③ 记口令：开启后务必强调「出舱后再充气救生衣」</span>
               </div>
             </div>
 
-            <!-- 决策后专业诊断结果卡（同防冲击课件 result-box 风格） -->
+            <!-- 决策后专业诊断结果卡 -->
             <div class="result-box hidden" id="owResultBox">
               <div class="result-header">
                 <div class="result-title" id="owResultTitle"></div>
@@ -143,7 +214,7 @@
                 </div>
               </div>
               <div class="result-footer-actions">
-                <button class="mini-btn primary" id="owNextBtn" type="button">➡ 下一情景</button>
+                <button class="mini-btn primary" id="owNextBtn" type="button">➡ 下一水上情景</button>
                 <button class="mini-btn" id="owReplayBtn" type="button">↺ 重试本题</button>
               </div>
             </div>
