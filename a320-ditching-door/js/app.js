@@ -8,11 +8,12 @@
     DEFAULT_AIRCRAFT_ID,
     DITCHING_SCENARIOS,
     OVERWING_SCENARIOS,
+    OVERWING_QUIZ_QUESTIONS,
     SILL_LEVEL,
     evaluateExpectedOutcome,
     audioEngine,
     OceanSceneRenderer,
-    OverwingSceneRenderer,
+    OverwingPseudo3D,
   } = global.CabinTrainer;
 
   const $ = (id) => document.getElementById(id);
@@ -31,29 +32,22 @@
       this.timerInterval = null;
       this.toastTimeout = null;
 
-      // 翼上出口研判状态
+      // 翼上出口伪 3D 研判状态
       this.owIndex = 0;
+      this.owActiveLoupe = 0;
+      this.owHatchOpened = false;
       this.owQuizMode = false;
-      this.owQuizOrder = [];
       this.owQuizStep = 0;
       this.owQuizScore = 0;
+      this.owQuizAnswered = false;
       this.owAnswered = false;
 
-      // 双实时视景渲染器
+      // 主舱门视景渲染器（主舱门保持原样不动）
       this.oceanRenderer = new OceanSceneRenderer();
       this.oceanRenderer.registerCanvas($('windowCanvas'), 'window');
       this.oceanRenderer.registerCanvas($('zoomCanvas'), 'zoom');
       this.oceanRenderer.registerCanvas($('exteriorCanvas'), 'exterior');
       this.oceanRenderer.start();
-
-      this.owRenderer = new OverwingSceneRenderer();
-      this.owRenderer.registerCanvas($('owWindowCanvas'), 'window');
-      this.owRenderer.registerCanvas($('owHeroCanvas'), 'hero');
-      this.owRenderer.registerCanvas($('owLoupeWaterCanvas'), 'loupe_water');
-      this.owRenderer.registerCanvas($('owLoupeFireCanvas'), 'loupe_fire');
-      this.owRenderer.registerCanvas($('owLoupeWingCanvas'), 'loupe_wing');
-      this.owRenderer.start();
-      this.owActiveLoupe = 0;
 
       this.initDoorScenarioBar();
       this.initOverwingScenarioBar();
@@ -107,7 +101,7 @@
       this.toastTimeout = setTimeout(() => el.classList.add('hidden'), duration);
     }
 
-    /* ================= 翼上应急出口研判模块 ================= */
+    /* ================= 翼上应急出口伪 3D 研判模块（水上不首选原则） ================= */
 
     initOverwingScenarioBar() {
       const bar = $('owScenarioBar');
@@ -119,21 +113,27 @@
         btn.dataset.idx = String(idx);
         btn.innerHTML = `<span>${sc.shortTitle}</span><span class="tag">${sc.envTag}</span>`;
         btn.addEventListener('click', () => {
-          this.owQuizMode = false;
-          $('owQuizProgressBox').classList.add('hidden');
-          $('owCheckTips').classList.remove('hidden');
+          this.exitOverwingQuiz();
           this.loadOverwingScenario(idx);
         });
         bar.appendChild(btn);
       });
     }
 
+    renderOverwingHeroStage(urgentCabin, hatchOpened) {
+      $('owHeroSvgHost').innerHTML = OverwingPseudo3D.renderHeroSvg({
+        showUrgentCabin: urgentCabin,
+        hatchOpened,
+      });
+    }
+
     loadOverwingScenario(idx) {
       this.owIndex = idx;
       this.owAnswered = false;
+      this.owHatchOpened = false;
       const sc = OVERWING_SCENARIOS[idx];
 
-      this.owRenderer.setVisual(sc.photoScene);
+      this.renderOverwingHeroStage(sc.urgentCabin, false);
 
       document.querySelectorAll('#owScenarioBar .scenario-chip').forEach((el) => {
         el.classList.toggle('active', !this.owQuizMode && Number(el.dataset.idx) === idx);
@@ -143,39 +143,30 @@
       const shield = $('owShieldBanner');
       shield.className = 'impact-shield-banner';
       shield.textContent = '';
-      $('overwingStage').classList.toggle('quiz-blind', this.owQuizMode);
 
-      if (this.owQuizMode) {
-        $('owEnvTag').textContent = `水上盲测 · 第 ${this.owQuizStep + 1} 题`;
-        $('owScenarioTitle').textContent = '未知水上迫降特情：请通过实景窗口独立研判！';
-        $('owScenarioBrief').textContent =
-          '撤离警报已响起！请仔细观察左/右实拍视口与下方 4 处细节放大图，自行判断水位、火情与机翼状态，果断决定开或不开门！';
-        $('owFloatHint').textContent = '🎯 水上盲测排雷：已隐藏标注提示，请独立看实景决断！';
-      } else {
-        $('owEnvTag').textContent = sc.envTag;
-        $('owScenarioTitle').textContent = sc.title;
-        $('owScenarioBrief').textContent = sc.briefing;
-        $('owFloatHint').textContent = '👀 点击下方 4 处细节放大图核查机外水位、火情与机翼状态';
-      }
+      $('owEnvTag').textContent = sc.envTag;
+      $('owScenarioTitle').textContent = sc.title;
+      $('owScenarioBrief').textContent = sc.briefing;
+      $('owFloatHint').textContent = sc.urgentCabin
+        ? '🚨 客舱态势极端恶化：前后主门均不可用，窗外仍是平稳海面，请决策！'
+        : '👆 窗外海面平稳、前后主门可用：点击引线或下方 4 处细节图研判是否开启';
 
-      this.renderOverwingLoupes(false);
+      this.renderOverwingLoupes();
       this.selectOverwingLoupe(0);
     }
 
-    renderOverwingLoupes(revealStatus) {
+    renderOverwingLoupes() {
       const sc = OVERWING_SCENARIOS[this.owIndex];
-      const showTruth = !this.owQuizMode || revealStatus;
       sc.loupes.forEach((lp, i) => {
         const card = $(`owLoupeCard${i}`);
+        const svgHost = $(`owLoupeSvg${i}`);
+        const label = $(`owLoupeLabel${i}`);
         const sub = $(`owLoupeSub${i}`);
-        if (!card || !sub) return;
-        let stateClass = '';
-        if (showTruth) {
-          stateClass = lp.status === 'ok' ? 'state-ok' : 'state-err';
-          sub.textContent = lp.sub;
-        } else {
-          sub.textContent = '请自行观察判断';
-        }
+        if (!card || !svgHost) return;
+        svgHost.innerHTML = OverwingPseudo3D.LOUPE_SVGS[lp.svgKey] || '';
+        label.textContent = lp.title;
+        sub.textContent = lp.sub;
+        const stateClass = lp.status === 'ok' ? 'state-ok' : lp.status === 'warn' ? 'state-warn' : 'state-err';
         card.className = `loupe-card ${stateClass} ${this.owActiveLoupe === i ? 'active' : ''}`;
       });
     }
@@ -184,55 +175,30 @@
       this.owActiveLoupe = i;
       const sc = OVERWING_SCENARIOS[this.owIndex];
       const lp = sc.loupes[i];
-      const showTruth = !this.owQuizMode || this.owAnswered;
+      if (!lp) return;
 
-      const genericTips = [
-        '对比海面波浪与 A320 机翼上表面的相对高度：机翼明显露出水面且无浪涌拍打窗口下沿，才满足水上开启条件。',
-        '全面排查翼外海面是否存在航空燃油燃烧明火或滚滚浓烟；即便水位安全，存在火情也必须严禁开门！',
-        '核查 A320 机翼结构完整性与黄色水上救生绳挂环位置，确保旅客跨出窗口后有稳固登翼路径。',
-        '确认机外完全安全后，方可拉下顶部 PULL COVER 护盖并下扳红色手柄；若危险则必须制止出口排旅客触碰！',
-      ];
       const numLabels = ['核查点 ①', '核查点 ②', '核查点 ③', '核查点 ④'];
       $('owFocusBadge').textContent = numLabels[i];
-      $('owFocusTitle').textContent = showTruth ? `${lp.title}：${lp.sub}` : `${lp.title}（盲测自查）`;
-      $('owFocusDesc').textContent = genericTips[i];
+      $('owFocusTitle').textContent = lp.focusTitle;
+      $('owFocusDesc').textContent = lp.focusTip;
+      $('owFocusCircle').innerHTML = OverwingPseudo3D.LOUPE_SVGS[lp.svgKey] || '';
+      $('owFocusBanner').className = `focus-loupe-banner ${lp.status}`;
 
       document.querySelectorAll('#owLoupeGrid .loupe-card').forEach((el, idx) => {
         el.classList.toggle('active', idx === i);
       });
     }
 
-    startOverwingQuiz() {
-      this.owQuizMode = true;
-      this.owQuizOrder = OVERWING_SCENARIOS.map((_, i) => i).sort(() => Math.random() - 0.5);
-      this.owQuizStep = 0;
-      this.owQuizScore = 0;
-
-      $('owQuizProgressBox').classList.remove('hidden');
-      $('owCheckTips').classList.add('hidden');
-      this.updateOwQuizProgress();
-      this.loadOverwingScenario(this.owQuizOrder[0]);
-      audioEngine.playEvacAlertBurst();
-      this.showToast('🎯 已进入 5 题水上迫降盲测排雷！仅凭实景画面果断决断', 'info', 3000);
-    }
-
-    updateOwQuizProgress() {
-      const total = this.owQuizOrder.length;
-      const cur = Math.min(this.owQuizStep + 1, total);
-      $('owQuizProgressText').textContent = `水上盲测排雷：第 ${cur} / ${total} 题`;
-      $('owQuizScoreText').textContent = `当前得分：${this.owQuizScore} 分`;
-      $('owQuizProgressFill').style.width = `${(cur / total) * 100}%`;
-    }
-
     submitOverwingDecision(decision) {
-      if (this.owAnswered) return;
+      if (this.owQuizMode) return;
       this.owAnswered = true;
-
       const sc = OVERWING_SCENARIOS[this.owIndex];
       const isCorrect = decision === sc.expectedDecision;
 
-      this.renderOverwingLoupes(true);
-      this.selectOverwingLoupe(this.owActiveLoupe);
+      if (decision === 'open') {
+        this.owHatchOpened = true;
+        this.renderOverwingHeroStage(sc.urgentCabin, true);
+      }
 
       const shield = $('owShieldBanner');
       const box = $('owResultBox');
@@ -240,31 +206,24 @@
 
       if (isCorrect) {
         box.classList.add('safe');
-        $('owResultBadge').textContent = '✅ 研判正确';
+        $('owResultBadge').textContent = '✅ 决策准确';
         $('owResultTitle').textContent = sc.diagnosis.correctTitle;
         shield.className = 'impact-shield-banner safe';
-        shield.textContent = decision === 'open' ? '✅ 安全开启翼上出口 · 旅客有序登翼待援' : '✅ 成功封锁高危出口 · 旅客安全分流';
+        shield.textContent =
+          decision === 'block'
+            ? '✅ 正确：水上迫降不首选翼上出口，引导前往前后主门！'
+            : '✅ 正确：主门全阻不得不用，确认海面平稳后启用翼上出口！';
         audioEngine.playSuccessChime();
         audioEngine.speakCommand(sc.commandText);
-        if (this.owQuizMode) {
-          this.owQuizScore += Math.round(100 / this.owQuizOrder.length);
-          this.updateOwQuizProgress();
-        }
       } else {
         box.classList.add('danger');
-        $('owResultBadge').textContent = decision === 'open' ? '❌ 致命误开' : '⚠️ 误封可用口';
+        $('owResultBadge').textContent = decision === 'open' ? '⚠️ 常见误区' : '❌ 处置不当';
         $('owResultTitle').textContent = sc.diagnosis.wrongTitle;
         shield.className = 'impact-shield-banner danger';
         shield.textContent =
           decision === 'open'
-            ? sc.photoScene.waterSubmerged
-              ? '🌊 致命事故：海水倒灌涌入客舱！'
-              : '🔥 致命事故：水面火焰与毒烟灌入客舱！'
-            : '⚠️ 误判封门：浪费了宝贵的水上撤离出口！';
-
-        if (decision === 'open') {
-          this.owRenderer.triggerEffect(sc.photoScene.waterSubmerged ? 'hazard_flood' : 'hazard_fire');
-        }
+            ? '⚠️ 误区警示：主门可用时不应首先开启无救生筏的翼上出口！'
+            : '❌ 致命延误：前后主门全不可用时，必须果断启用翼上出口救人！';
         const stage = $('overwingStage');
         stage.classList.remove('shaking');
         void stage.offsetWidth;
@@ -276,32 +235,102 @@
       $('owResultSop').textContent = sc.diagnosis.sopSteps;
       $('owResultCmdCn').textContent = `📢 标准口令：「${sc.commandText}」`;
       $('owResultCmdEn').textContent = sc.commandEn;
-
-      if (this.owQuizMode && this.owQuizStep >= this.owQuizOrder.length - 1) {
-        $('owNextBtn').textContent = '🏆 查看水上盲测总成绩';
-      } else {
-        $('owNextBtn').textContent = '➡ 下一水上情景';
-      }
+      $('owNextBtn').textContent = this.owIndex === 0 ? '➡ 对比情景 2（极端不得不用）' : '➡ 回到情景 1（常规不首选）';
     }
 
     nextOverwingScenario() {
-      if (this.owQuizMode) {
-        if (this.owQuizStep >= this.owQuizOrder.length - 1) {
-          const finalScore = Math.min(100, this.owQuizScore);
-          this.showToast(`🏆 7 题翼上出口盲测完成！总得分：${finalScore} 分`, finalScore >= 85 ? 'success' : 'warn', 4500);
-          this.owQuizMode = false;
-          $('owQuizProgressBox').classList.add('hidden');
-          $('owCheckTips').classList.remove('hidden');
-          this.loadOverwingScenario(0);
-          return;
-        }
-        this.owQuizStep += 1;
-        this.updateOwQuizProgress();
-        this.loadOverwingScenario(this.owQuizOrder[this.owQuizStep]);
+      const nextIdx = (this.owIndex + 1) % OVERWING_SCENARIOS.length;
+      this.loadOverwingScenario(nextIdx);
+    }
+
+    startOverwingQuiz() {
+      this.owQuizMode = true;
+      this.owQuizStep = 0;
+      this.owQuizScore = 0;
+      this.owQuizAnswered = false;
+
+      $('owStudyPanel').classList.add('hidden');
+      $('owQuizPanel').classList.remove('hidden');
+      $('owDecisionFooter').classList.add('hidden');
+      document.querySelectorAll('#owScenarioBar .scenario-chip').forEach((el) => el.classList.remove('active'));
+
+      this.renderOverwingQuizStep();
+      audioEngine.playEvacAlertBurst();
+    }
+
+    exitOverwingQuiz() {
+      this.owQuizMode = false;
+      $('owQuizPanel').classList.add('hidden');
+      $('owStudyPanel').classList.remove('hidden');
+      $('owDecisionFooter').classList.remove('hidden');
+    }
+
+    renderOverwingQuizStep() {
+      const total = OVERWING_QUIZ_QUESTIONS.length;
+      const item = OVERWING_QUIZ_QUESTIONS[this.owQuizStep];
+      this.owQuizAnswered = false;
+
+      this.renderOverwingHeroStage(item.urgentCabin, false);
+      $('owFloatHint').textContent = `🎯 排雷闯关第 ${this.owQuizStep + 1} / ${total} 题：结合窗外平稳海面与右侧客舱态势作答`;
+      $('owShieldBanner').className = 'impact-shield-banner';
+      $('owShieldBanner').textContent = '';
+
+      $('owQuizProgressText').textContent = `核心排雷闯关：第 ${this.owQuizStep + 1} / ${total} 题`;
+      $('owQuizScoreText').textContent = `当前得分：${this.owQuizScore} 分`;
+      $('owQuizProgressFill').style.width = `${((this.owQuizStep + 1) / total) * 100}%`;
+
+      $('owQuizQuestionText').textContent = item.q;
+      $('owQuizFeedbackBox').classList.add('hidden');
+
+      const wrap = $('owQuizOptions');
+      wrap.innerHTML = '';
+      item.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ow-quiz-opt-btn';
+        btn.textContent = opt.text;
+        btn.addEventListener('click', () => this.answerOverwingQuiz(btn, opt, item));
+        wrap.appendChild(btn);
+      });
+    }
+
+    answerOverwingQuiz(clickedBtn, opt, item) {
+      if (this.owQuizAnswered) return;
+      this.owQuizAnswered = true;
+
+      const box = $('owQuizFeedbackBox');
+      box.classList.remove('hidden', 'safe', 'danger');
+
+      if (opt.correct) {
+        clickedBtn.classList.add('correct');
+        this.owQuizScore += 25;
+        $('owQuizScoreText').textContent = `当前得分：${this.owQuizScore} 分`;
+        box.classList.add('safe');
+        $('owQuizFeedbackBadge').textContent = '✅ 回答正确 +25';
+        $('owQuizFeedbackTitle').textContent = '完全掌握水上翼上出口处置原则！';
+        audioEngine.playSuccessChime();
       } else {
-        const nextIdx = (this.owIndex + 1) % OVERWING_SCENARIOS.length;
-        this.loadOverwingScenario(nextIdx);
+        clickedBtn.classList.add('wrong');
+        box.classList.add('danger');
+        $('owQuizFeedbackBadge').textContent = '❌ 踩雷纠偏';
+        $('owQuizFeedbackTitle').textContent = '注意避坑！请核对下方民航 SOP 要点';
+        audioEngine.playHazardCrash();
       }
+
+      $('owQuizFeedbackExplain').textContent = item.explain;
+      $('owQuizNextBtn').textContent =
+        this.owQuizStep >= OVERWING_QUIZ_QUESTIONS.length - 1 ? '🏆 完成闯关查看总分' : '➡ 下一题';
+    }
+
+    advanceOverwingQuiz() {
+      if (this.owQuizStep >= OVERWING_QUIZ_QUESTIONS.length - 1) {
+        this.showToast(`🏆 4 题核心排雷闯关完成！总得分：${this.owQuizScore} / 100 分`, this.owQuizScore === 100 ? 'success' : 'info', 4200);
+        this.exitOverwingQuiz();
+        this.loadOverwingScenario(0);
+        return;
+      }
+      this.owQuizStep += 1;
+      this.renderOverwingQuizStep();
     }
 
     /* ================= 主客舱门实训模块 ================= */
@@ -342,10 +371,11 @@
         $('voiceToggleBtn').textContent = next ? '🗣️ 口令开' : '🗣️ 口令关';
       });
 
-      // 翼上出口交互与 4 联圆形放大镜点击聚焦
-      document.querySelectorAll('#owLoupeGrid .loupe-card').forEach((card) => {
-        card.addEventListener('click', () => {
-          this.selectOverwingLoupe(Number(card.dataset.owLoupe));
+      // 翼上出口交互、SVG 引线点击与 4 联圆形放大镜联动
+      document.querySelectorAll('#owLoupeGrid .loupe-card, #owCalloutSvg .ow-callout-group').forEach((el) => {
+        el.addEventListener('click', () => {
+          if (this.owQuizMode) return;
+          this.selectOverwingLoupe(Number(el.dataset.owLoupe));
           audioEngine.playMechanicalClick(620, 0.05);
         });
       });
@@ -353,13 +383,15 @@
       $('owDecideBlockBtn').addEventListener('click', () => this.submitOverwingDecision('block'));
       $('owNextBtn').addEventListener('click', () => this.nextOverwingScenario());
       $('owReplayBtn').addEventListener('click', () => this.loadOverwingScenario(this.owIndex));
+      $('owResetBtn').addEventListener('click', () => {
+        this.exitOverwingQuiz();
+        this.loadOverwingScenario(this.owIndex);
+      });
       $('owQuizStartBtn').addEventListener('click', () => this.startOverwingQuiz());
-      $('owRandomBtn').addEventListener('click', () => {
-        this.owQuizMode = false;
-        $('owQuizProgressBox').classList.add('hidden');
-        const pool = OVERWING_SCENARIOS.map((_, i) => i).filter((i) => i !== this.owIndex);
-        const pick = pool[Math.floor(Math.random() * pool.length)];
-        this.loadOverwingScenario(pick);
+      $('owQuizNextBtn').addEventListener('click', () => this.advanceOverwingQuiz());
+      $('owQuizExitBtn').addEventListener('click', () => {
+        this.exitOverwingQuiz();
+        this.loadOverwingScenario(this.owIndex);
       });
 
       // 规章口令试听卡

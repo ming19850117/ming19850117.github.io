@@ -1,177 +1,171 @@
 /**
- * Airbus A320 翼上应急出口（Type III）· 水上迫降（Ditching）专项实景研判题库
- * 仅聚焦水上迫降（Ditching）：结合真实 A320 翼上出口与机翼/海面实拍合成，训练「观外判险 -> 决断开/不开门」
+ * Airbus A320 翼上应急出口（Type III）· 水上迫降专项题库
+ * 核心培训目标：
+ *   即便窗外是「平稳海面、机翼露出水面」，水上迫降也「不首先选择翼上应急出口」，
+ *   应优先使用前后配备滑梯救生筏的主客舱门；仅当情况非常糟糕、主门均不可用不得不用时，才启用翼上出口！
  */
 (function (global) {
   const ns = (global.CabinTrainer = global.CabinTrainer || {});
 
   const OVERWING_SCENARIOS = [
     {
-      id: 'ow_ditch_safe_day',
-      shortTitle: '平稳海面 · 机翼高于水面',
-      title: '情景 1：水上迫降（机翼明显浮于水面之上 · 安全可用）',
-      envTag: '水上安全',
-      expectedDecision: 'open',
+      id: 'ow_ditch_not_primary',
+      shortTitle: '情景 1：常规水上迫降（主门可用）',
+      title: '情景 1：水上迫降 · 窗外海面平稳，前后主门正常可用',
+      envTag: '核心必考 · 非首选',
+      urgentCabin: false,
+      expectedDecision: 'block', // 正确做法：不首先开启翼上出口，引导前往前后主客舱门！
       briefing:
-        '航班实施有准备水上迫降，机身已停稳浮于海面，驾驶舱已下达撤离指令。请透过 A320 翼上出口观察窗并结合下方 4 处细节放大图，判断该出口能否开启！',
-      photoScene: {
-        theme: 'safe_day',
-        waterSubmerged: false,
-        seaFire: false,
-        nightMode: false,
-        rainMode: false,
-        wingTiltDeg: 0,
-      },
+        '飞机实施水上迫降后已停稳。透过翼上出口观察窗，可以看到海面风平浪静、机翼明显露出水面、无火无烟；此时前后主客舱门滑梯救生筏均正常可用。请问是否应该首先开启此翼上出口？',
       loupes: [
-        { title: '水线高度', sub: '海面明显低于机翼', status: 'ok', crop: 'water_low' },
-        { title: '火情与浓烟', sub: '翼外无明火无黑烟', status: 'ok', crop: 'no_fire' },
-        { title: '翼面与挂环', sub: '机翼完整·黄环清晰', status: 'ok', crop: 'wing_ring' },
-        { title: '应急拉手盖', sub: '可拉盖下扳开窗', status: 'ok', crop: 'hatch_handle' },
+        {
+          id: 'calm_sea',
+          title: '① 窗外平稳海面',
+          sub: '机翼露出水面·无火情',
+          status: 'ok',
+          svgKey: 'calm_sea',
+          focusTitle: '窗外海面平稳 ≠ 优先开启翼上出口！',
+          focusTip: '很多学员容易看到“外面海面很平稳、机翼露在水面上”就下意识伸手拉盖开门——这是水上迫降中最典型的误区！',
+        },
+        {
+          id: 'no_raft',
+          title: '② 翼上无救生筏',
+          sub: '无漂浮救生筏保障',
+          status: 'warn',
+          svgKey: 'no_raft',
+          focusTitle: '为什么水上迫降不首选翼上出口？',
+          focusTip: 'A320 翼上应急出口未配备滑梯救生筏（翼上滑梯水上不可作救生筏使用）。旅客踏上湿滑机翼后直接暴露在海风浪涌中，且门框离水面更近、进水风险更高。',
+        },
+        {
+          id: 'main_doors',
+          title: '③ 前后主门可用',
+          sub: '首选含救生筏主门',
+          status: 'ok',
+          svgKey: 'main_doors_ok',
+          focusTitle: '水上迫降第一优先级：前后主客舱门',
+          focusTip: 'A320 前后主客舱门配备高浮力滑梯救生筏（Slide/Raft），可让旅客干身直接登筏并配备全套水上求生包。主门可用时应优先引导旅客前往前后主门撤离！',
+        },
+        {
+          id: 'pull_handle',
+          title: '④ 翼上拉手盖',
+          sub: '暂不开启·防止误拉',
+          status: 'warn',
+          svgKey: 'pull_handle',
+          focusTitle: '乘务员关键职责：管控出口排旅客',
+          focusTip: '在主门可用的常规水上迫降中，必须明确告知并制止翼上出口排旅客随意拉盖开门，保持出口闭合防止风浪进水，将人流顺畅引向前后主门！',
+        },
       ],
-      commandText: '解开安全带！不要拿行李！穿好救生衣，出舱后再充气！快上机翼！',
-      commandEn: 'UNFASTEN SEATBELTS! LEAVE BAGS! INFLATE LIFE VESTS OUTSIDE! OUT ON THE WING!',
+      commandText: '不要开这个翼上出口！水上迫降优先前往前后主舱门，上救生筏撤离！',
+      commandEn: 'DO NOT OPEN OVERWING EXIT! GO TO FRONT OR REAR DOORS FOR SLIDE RAFTS!',
       diagnosis: {
-        correctTitle: '研判准确！机翼明显高于水线且无火情，应立即开启翼上出口',
-        wrongTitle: '误判封门！水上迫降中浮于水面的机翼是极其关键的撤离与待援区域',
+        correctTitle: '完全正确！牢记「水上迫降不首先选择翼上应急出口」',
+        wrongTitle: '常见误区！海面平稳也不应首选翼上出口',
         basis:
-          '通过观察窗及细节核查：A320 机翼结构完整、黄色救生绳挂环与黑色撤离边界线清晰可见；海面明显低于机翼上表面，海水不会倒灌，且无燃油起火与浓烟。',
+          '虽然窗外海面平稳、机翼高于水面，但 A320 翼上应急出口在水上迫降中不具备救生筏功能，且更容易受浪涌拍打导致客舱进水。只要前后带救生筏的主客舱门可用，就不应首先开启翼上出口！',
         sopSteps:
-          '① 确认机外安全后，拉下顶部护盖并向下拉动红色手柄；② 向内取出应急门板抛至机外（或按航司程序妥善放置）；③ 反复大声强调「出舱后再充气救生衣」（防卡在窄小窗口），引导旅客踏上机翼并系挂救生绳待援。',
+          '① 保持翼上应急出口闭合，制止旅客盲目拉动 PULL COVER 护盖；② 大声清晰引导翼上排及周边旅客向前后可用主客舱门（带滑梯救生筏）有序撤离；③ 仅将翼上出口保留为“情况极度恶化时的最后备用通道”。',
       },
     },
     {
-      id: 'ow_ditch_submerged',
-      shortTitle: '机身侧倾 · 海浪淹没机翼',
-      title: '情景 2：水上迫降倾斜（海水漫过机翼并拍打窗口 · 严禁开门）',
-      envTag: '高水位倒灌',
-      expectedDecision: 'block',
+      id: 'ow_ditch_last_resort',
+      shortTitle: '情景 2：极端恶化（主门全不可用）',
+      title: '情景 2：水上迫降 · 前后主门全部受阻，情况非常糟糕不得不用',
+      envTag: '例外情形 · 不得不用',
+      urgentCabin: true,
+      expectedDecision: 'open', // 正确做法：情况非常糟糕不得不用，确认窗外平稳海面无火情后启用！
       briefing:
-        '飞机迫降海面后向本侧明显倾斜，风浪持续涌动，翼上出口排旅客正焦急伸手准备拉盖开门。请立刻通过观察窗核查水位高度并果断处置！',
-      photoScene: {
-        theme: 'submerged',
-        waterSubmerged: true,
-        seaFire: false,
-        nightMode: false,
-        rainMode: true,
-        wingTiltDeg: 7,
-      },
+        '水上迫降后态势急剧恶化：前主门因外部燃油火情封锁、后主门因机尾下沉进水与结构卡阻均完全不可用，客舱已开始进水！窗外翼上出口侧仍是平稳海面、机翼高于水面无火情。此时该如何决断？',
       loupes: [
-        { title: '水线高度', sub: '海浪已淹没机翼下沿!', status: 'err', crop: 'water_high' },
-        { title: '火情与浓烟', sub: '暂未见海面明火', status: 'ok', crop: 'no_fire' },
-        { title: '翼面与挂环', sub: '机翼浸水倾斜湿滑', status: 'err', crop: 'wing_wet' },
-        { title: '应急拉手盖', sub: '严禁触碰·制止旅客!', status: 'err', crop: 'hatch_stop' },
+        {
+          id: 'calm_sea',
+          title: '① 窗外平稳海面',
+          sub: '机翼高于水面·无火情',
+          status: 'ok',
+          svgKey: 'calm_sea',
+          focusTitle: '确认最后备用通道外部环境安全',
+          focusTip: '透过翼上观察窗核实：本侧机翼明显浮于平稳海面上方，无海面明火、无浓烟、无海水漫过窗口下沿，满足紧急启用条件。',
+        },
+        {
+          id: 'no_raft',
+          title: '② 翼上无救生筏',
+          sub: '登翼后须系挂救生绳',
+          status: 'warn',
+          svgKey: 'no_raft',
+          focusTitle: '不得不开启时的水上生存要点',
+          focusTip: '因翼上无救生筏，开启后务必指导旅客穿好救生衣且「出舱后再充气」（防止膨胀卡在窗口！），踏上机翼后利用黄色救生绳挂环稳固待援或向救援艇转移。',
+        },
+        {
+          id: 'main_doors',
+          title: '③ 前后主门全受阻',
+          sub: '主门不可用·被迫启用',
+          status: 'err',
+          svgKey: 'main_doors_blocked',
+          focusTitle: '触发例外前提：情况非常糟糕、无主门可用',
+          focusTip: '当前后主客舱门全部因火情、高水位或变形卡阻而无法撤离，且客舱面临沉没/浓烟威胁时，翼上出口即转为挽救生命的最后逃生通道！',
+        },
+        {
+          id: 'pull_handle',
+          title: '④ 翼上拉手盖',
+          sub: '果断拉盖开启撤离',
+          status: 'ok',
+          svgKey: 'pull_handle',
+          focusTitle: '果断启用翼上应急出口',
+          focusTip: '拉下顶部 PULL COVER 护盖 -> 向下扳动红色手柄 -> 向内取出门板并妥善抛至机外/放于座椅 -> 迅速有序组织旅客登翼撤离！',
+        },
       ],
-      commandText: '出口不可用！水位太高！不要开这个门！向高处另一侧出口撤离！',
-      commandEn: 'BLOCK EXIT! WATER TOO HIGH! DO NOT OPEN! GO TO THE OTHER SIDE!',
+      commandText: '主门不可用！开启翼上出口！穿好救生衣，出舱后再充气！快上机翼抓好救生绳！',
+      commandEn: 'MAIN DOORS BLOCKED! OPEN OVERWING EXIT! INFLATE LIFE VESTS OUTSIDE! OUT ON THE WING!',
       diagnosis: {
-        correctTitle: '果断准确！及时识别海水淹没机翼，成功避免客舱倒灌沉没',
-        wrongTitle: '致命事故！开启被海水淹没侧的翼上出口，大量海水瞬间涌入客舱！',
+        correctTitle: '决断果断准确！情况极端恶化不得不用时，及时启用翼上出口救人',
+        wrongTitle: '死板教条失误！前后主门已全部不可用，延误开启将危及全舱生命',
         basis:
-          '机身侧倾导致本侧机翼已被涌浪淹没，海水逼近并拍打观察窗下沿。一旦移开应急门板，海量海水将直接从门槛倒灌进客舱，大幅缩短飞机浮水时间。',
+          '“水上不首先选翼上出口”不是“绝对不能开”——当前后主门全部受阻、客舱态势非常糟糕已无其他逃生路径，且确认窗外海面平稳、机翼高于水面无火情时，必须果断启用翼上出口！',
         sopSteps:
-          '① 立即大声喝止翼上出口排旅客触碰拉手；② 身体/手势果断封锁该出口（BLOCK EXIT）；③ 指挥旅客迅速向机身较高一侧的翼上出口或未进水主客舱门转移。',
-      },
-    },
-    {
-      id: 'ow_ditch_fuel_fire',
-      shortTitle: '海面起火 · 燃油明火浓烟',
-      title: '情景 3：水上迫降 + 海面燃油起火与浓烟（严禁开门）',
-      envTag: '水面火情',
-      expectedDecision: 'block',
-      briefing:
-        '水上迫降过程中左侧发动机受损导致航空燃油泄漏并在海面引燃。尽管机翼露出水面，请全面排查观察窗外环境后立即作出决定！',
-      photoScene: {
-        theme: 'fuel_fire',
-        waterSubmerged: false,
-        seaFire: true,
-        nightMode: false,
-        rainMode: false,
-        wingTiltDeg: 1.5,
-      },
-      loupes: [
-        { title: '水线高度', sub: '水位低于机翼表面', status: 'ok', crop: 'water_low' },
-        { title: '火情与浓烟', sub: '海面燃油明火与浓烟!', status: 'err', crop: 'sea_fire' },
-        { title: '翼面与挂环', sub: '翼外火势逼近不可通行', status: 'err', crop: 'wing_fire' },
-        { title: '应急拉手盖', sub: '严禁开启·封门分流!', status: 'err', crop: 'hatch_stop' },
-      ],
-      commandText: '出口不可用！外面海面起火！不要开门！转向另一侧出口！',
-      commandEn: 'BLOCK EXIT! FIRE ON THE WATER! GO TO THE OTHER SIDE!',
-      diagnosis: {
-        correctTitle: '判断精准！水上迫降同样严防海面火情，成功规避致命热烟',
-        wrongTitle: '致命事故！向水面燃油大火侧开启翼上出口，高温火焰与毒烟直冲客舱！',
-        basis:
-          '水上迫降绝不能只看水位高低！虽然本侧机翼高于水线，但翼外海面已有明显燃油燃烧明火与翻滚黑烟，属于绝对不可用出口。',
-        sopSteps:
-          '严禁打开该侧翼上出口！立即制止旅客并大声下达封门分流口令，引导全体旅客从无火一侧的翼上出口或主客舱门撤离。',
-      },
-    },
-    {
-      id: 'ow_ditch_night_safe',
-      shortTitle: '夜间海面 · 低能见度安全可开',
-      title: '情景 4：夜间暴雨水上迫降（暗夜辨别 · 安全可用）',
-      envTag: '夜间辨别',
-      expectedDecision: 'open',
-      briefing:
-        '夜间海面迫降，客舱切换至应急灯光，窗外漆黑并伴有海风降雨，旅客因看不清外面而不敢操作。请你冷静贴窗仔细确认真实海况与机翼状态！',
-      photoScene: {
-        theme: 'night_safe',
-        waterSubmerged: false,
-        seaFire: false,
-        nightMode: true,
-        rainMode: true,
-        wingTiltDeg: -1,
-      },
-      loupes: [
-        { title: '水线高度', sub: '暗夜中水线仍低于翼面', status: 'ok', crop: 'water_night_low' },
-        { title: '火情与浓烟', sub: '夜幕下无任何异常火光', status: 'ok', crop: 'no_fire_night' },
-        { title: '翼面与挂环', sub: '应急微光下机翼完整', status: 'ok', crop: 'wing_night_ok' },
-        { title: '应急拉手盖', sub: '果断开启·建立信心', status: 'ok', crop: 'hatch_handle' },
-      ],
-      commandText: '这里安全！穿好救生衣，出舱后再充气！快从这里上机翼！',
-      commandEn: 'THIS EXIT IS SAFE! INFLATE LIFE VESTS OUTSIDE! GO OUT ON THE WING!',
-      diagnosis: {
-        correctTitle: '非常专业！暗夜暴雨干扰下保持冷静研判，没有误封可用出口',
-        wrongTitle: '误判封门！天黑和下雨本身不是封门理由，确认无火无淹没应果断开启',
-        basis:
-          '夜间虽视线受限，但仔细透过观察窗可辨别：机翼完整且明显浮于水面之上，窗外没有火光、没有浓烟、没有海水漫过窗口下沿。',
-        sopSteps:
-          '夜间水上迫降极易因恐惧心理导致错误封门。确认翼面高于水线且无火情后，应果断开启翼上出口，并用坚定清晰的口令引导旅客有序登翼。',
-      },
-    },
-    {
-      id: 'ow_ditch_night_fire',
-      shortTitle: '夜间海面 · 暗夜燃油起火',
-      title: '情景 5：夜间水上迫降 + 海面燃油暗火与黑烟（严禁开门）',
-      envTag: '夜间高危',
-      expectedDecision: 'block',
-      briefing:
-        '夜间海面迫降停稳，客舱应急灯亮起，撤离警报响彻客舱。请立即检查窗外夜幕下的翼面与海面，防止遗漏暗火隐患！',
-      photoScene: {
-        theme: 'night_fire',
-        waterSubmerged: false,
-        seaFire: true,
-        nightMode: true,
-        rainMode: false,
-        wingTiltDeg: 2,
-      },
-      loupes: [
-        { title: '水线高度', sub: '水位虽低于机翼', status: 'ok', crop: 'water_night_low' },
-        { title: '火情与浓烟', sub: '暗夜海面橙红火光映翼!', status: 'err', crop: 'sea_fire_night' },
-        { title: '翼面与挂环', sub: '翼外火海阻断撤离路径', status: 'err', crop: 'wing_fire_night' },
-        { title: '应急拉手盖', sub: '严禁开启·立刻封门!', status: 'err', crop: 'hatch_stop' },
-      ],
-      commandText: '出口不可用！外面水面起火！不要开门！往另一侧撤离！',
-      commandEn: 'BLOCK EXIT! FIRE ON WATER! GO TO THE OTHER SIDE!',
-      diagnosis: {
-        correctTitle: '研判精准！敏锐识别夜间海面燃油火光，果断封锁高危出口',
-        wrongTitle: '致命事故！夜间向燃油火海侧开启翼上出口，危及全舱人员生命！',
-        basis:
-          '夜幕中机翼外侧海面火光跳跃、倒映在机翼表面并伴随黑烟升腾，说明海面存在大面积燃油燃烧，绝对不可开启该出口。',
-        sopSteps:
-          '立即拦截出口排旅客，高喊封锁出口口令并迅速指挥向无火一侧的可用出口撤离。',
+          '① 再次确认窗外机翼高于水面且无火情；② 拉掉护盖、向下拉动红色手柄取下应急门板；③ 大声反复强调「出舱后再充气救生衣」，引导旅客踏上机翼并利用机翼黄色挂环系挂救生绳待援。',
       },
     },
   ];
 
+  // 4 题精炼情景排雷闯关（全部基于平稳海面，紧扣「水上不首选，除非不得不用」核心目标）
+  const OVERWING_QUIZ_QUESTIONS = [
+    {
+      q: '【第 1 题】水上迫降停稳，翼上窗外海面风平浪静、机翼明显露出水面，前后主门滑梯救生筏均完好。乘务员应如何处置翼上出口？',
+      urgentCabin: false,
+      options: [
+        { text: '立刻打开翼上出口，多开一个门撤得更快', correct: false },
+        { text: '不首先开启翼上出口，保持闭合，引导旅客前往前后主客舱门登救生筏', correct: true },
+      ],
+      explain: '水上迫降中翼上出口没有滑梯救生筏，且更易进水。只要前后主门可用，就不应首先选择翼上出口！',
+    },
+    {
+      q: '【第 2 题】同样是平稳海面，翼上出口排旅客看到外面没火没浪，急着要伸手拉掉 PULL COVER 护盖开门，你应如何反应？',
+      urgentCabin: false,
+      options: [
+        { text: '大声制止旅客拉盖，告知水上优先前往前后主门上救生筏', correct: true },
+        { text: '让旅客先打开，自己站在旁边看情况再说', correct: false },
+      ],
+      explain: '必须果断制止盲目开启！一旦随意取下翼上应急门板，不仅无法复原，还会大幅增加海浪涌入客舱的风险。',
+    },
+    {
+      q: '【第 3 题】水上迫降后情况急剧恶化：前主门遇油火封锁、后主门进水下沉无法打开，客舱急需逃生，翼上窗外海面平稳无火。此时该怎么办？',
+      urgentCabin: true,
+      options: [
+        { text: '规章说水上不首选翼上出口，所以坚决不能开，原地等待救援', correct: false },
+        { text: '情况非常糟糕不得不用！确认机翼高于水面无火情后，果断开启翼上出口撤离', correct: true },
+      ],
+      explain: '「不首先选择」意味着它是最后备用通道——当主门全不可用、情况非常糟糕不得不用时，确认窗外安全后必须果断开启！',
+    },
+    {
+      q: '【第 4 题】在不得已开启翼上出口组织水上撤离时，对旅客最致命、必须反复大声强调的口令要点是什么？',
+      urgentCabin: true,
+      options: [
+        { text: '「先在客舱里把救生衣充好气，再往翼上出口外爬！」', correct: false },
+        { text: '「穿好救生衣，出舱后再充气！跨出窗口上机翼！」', correct: true },
+      ],
+      explain: '翼上出口开口相对窄小，若旅客在客舱内提前充气救生衣，极易卡死在窗口堵住整条救命通道，必须反复强调「出舱后再充气」！',
+    },
+  ];
+
   ns.OVERWING_SCENARIOS = OVERWING_SCENARIOS;
+  ns.OVERWING_QUIZ_QUESTIONS = OVERWING_QUIZ_QUESTIONS;
 })(window);

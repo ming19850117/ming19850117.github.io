@@ -338,167 +338,203 @@ html, body {
 }
 
 /* ============================================================================
- * 模块一：翼上应急出口 · 水上迫降专项（防冲击同款 16:9 双景舞台 + SVG 引线 + 4 联圆形放大镜）
+ * 模块一：翼上应急出口 · 水上迫降专项（防冲击同款 16:9 伪 3D 舞台 + 4 联圆形放大镜）
  * ============================================================================ */
-.ow-hero-stage {
+.ow-pseudo3d-stage {
   position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
   background: #dfe7f2;
-  padding: 12px;
+  overflow: hidden;
 }
 
-.ow-hero-stage.shaking {
-  animation: cameraShake 0.45s ease;
+.ow-pseudo3d-stage.shaking {
+  animation: cameraShake 0.48s ease;
 }
 
-.ow-stage-banner {
-  margin-bottom: 10px;
+.ow-inertia-bar {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  z-index: 6;
+  pointer-events: none;
   display: flex;
   justify-content: space-between;
-  align-items: center;
 }
 
 .hint-pill {
-  background: rgba(15, 37, 68, 0.85);
+  background: rgba(15, 37, 68, 0.82);
   color: #fff;
   padding: 5px 12px;
   border-radius: 99px;
   font-size: 12px;
   font-weight: 700;
+  backdrop-filter: blur(6px);
 }
 
-.ow-dual-visual {
-  display: grid;
-  grid-template-columns: 0.68fr 1.32fr;
-  gap: 12px;
-  align-items: stretch;
-}
-
-@media (max-width: 720px) {
-  .ow-dual-visual {
-    grid-template-columns: 1fr;
-  }
-}
-
-.ow-cabin-frame,
-.ow-exterior-frame {
-  position: relative;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 2px solid #cbd5e1;
-  background: #0f172a;
-  box-shadow: 0 8px 22px rgba(15, 37, 68, 0.16);
-}
-
-.ow-cabin-frame {
-  aspect-ratio: 3 / 4;
-}
-
-.ow-exterior-frame {
-  aspect-ratio: 16 / 11;
-}
-
-.overwing-photo {
-  position: absolute;
-  inset: 0;
+.ow-svg-host {
   width: 100%;
   height: 100%;
-  object-fit: fill;
-  display: block;
-  pointer-events: none;
 }
 
-.overwing-window-slot {
-  position: absolute;
-  left: 24.4%;
-  top: 49.8%;
-  width: 33.4%;
-  height: 32.6%;
-  border-radius: 36% / 29%;
-  overflow: hidden;
-  box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.72), 0 0 0 2px rgba(255, 255, 255, 0.2);
-  z-index: 4;
-}
-
-#owWindowCanvas,
-#owHeroCanvas {
+.pseudo3d-svg {
   width: 100%;
   height: 100%;
   display: block;
 }
 
-.ow-callout-svg {
+.ow-arrow-overlay {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  pointer-events: none;
   z-index: 5;
-  transition: opacity 0.2s ease;
 }
 
-.ow-hero-stage.quiz-blind .ow-callout-svg {
-  opacity: 0;
+.ow-callout-group {
+  cursor: pointer;
+  transition: opacity 0.16s ease;
 }
 
-.ow-frame-tag {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  z-index: 6;
-  background: rgba(15, 37, 68, 0.8);
-  color: #f8fafc;
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 99px;
-  backdrop-filter: blur(4px);
+.ow-callout-group:hover {
+  opacity: 0.92;
 }
 
-/* 圆形 Canvas 细节放大镜 + 实拍拉手特写 */
-.ow-canvas-loupe {
-  background: #0f172a !important;
+/* 伪 3D 圆形细节特写容器（覆盖主舱门实拍 background-image） */
+.ow-svg-loupe {
+  background-image: none !important;
+  background-color: #eef4fb !important;
   overflow: hidden;
+  display: grid;
+  place-items: center;
 }
 
-.ow-canvas-loupe canvas {
+.ow-svg-loupe svg {
   width: 100%;
   height: 100%;
   display: block;
 }
 
-.ow-img-hatch {
-  background-image: url('assets/a320_overwing_real.jpg') !important;
-  background-size: 300%;
-  background-position: 36% 18%;
+.ow-right-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+/* 对齐防冲击姿势右侧超大 112px 圆形聚焦放大镜 */
+.focus-loupe-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #f5f8fd;
+  border: 1.5px solid var(--border);
+}
+
+.focus-loupe-banner.ok {
+  background: var(--safe-bg);
+  border-color: #6ee7b7;
+}
+
+.focus-loupe-banner.warn {
+  background: var(--warn-bg);
+  border-color: #fde68a;
+}
+
+.focus-loupe-banner.err {
+  background: var(--danger-bg);
+  border-color: #fda4af;
+}
+
+.focus-circle {
+  width: 104px;
+  height: 104px;
+  flex: 0 0 104px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 6px 16px rgba(15, 37, 68, 0.18), 0 0 0 2.5px var(--blue);
+  overflow: hidden;
+}
+
+.focus-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.focus-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--navy);
+  margin: 5px 0 4px;
+  line-height: 1.35;
+}
+
+.focus-tip {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.52;
 }
 
 .ow-focus-card {
   background: #f8fafd;
   border: 1.5px solid var(--border);
   border-radius: 16px;
-  padding: 14px 15px;
+  padding: 13px 15px;
 }
 
-.ow-detail-focus {
-  background: #f4f8ff;
-  border: 1.5px solid #bfdbfe;
-  border-radius: 14px;
-  padding: 12px 14px;
+/* 4 题排雷闯关选项卡片 */
+.ow-quiz-question-card {
+  background: #f8fafd;
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 15px;
 }
 
-.ow-detail-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
+.ow-quiz-q {
+  font-size: 14.5px;
+  font-weight: 800;
   color: var(--navy);
-  font-size: 14px;
+  line-height: 1.55;
+  margin-bottom: 12px;
 }
 
-.ow-detail-focus p {
-  font-size: 13px;
+.ow-quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ow-quiz-opt-btn {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: #fff;
   color: var(--text);
-  line-height: 1.55;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ow-quiz-opt-btn:hover {
+  border-color: var(--blue);
+  background: var(--blue-light);
+}
+
+.ow-quiz-opt-btn.correct {
+  border-color: var(--safe);
+  background: var(--safe-bg);
+  color: #065f46;
+}
+
+.ow-quiz-opt-btn.wrong {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+  color: #9f1239;
 }
 
 .impact-shield-banner {
