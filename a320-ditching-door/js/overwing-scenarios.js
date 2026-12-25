@@ -1,0 +1,187 @@
+/**
+ * Airbus A320 翼上应急出口（Type III）机外环境研判题库
+ * 聚焦核心训练目标：通过观察窗判断机外翼面与海面/地面情况 -> 果断决定「开启」或「严禁开门封锁」
+ */
+(function (global) {
+  const ns = (global.CabinTrainer = global.CabinTrainer || {});
+
+  const OVERWING_SCENARIOS = [
+    {
+      id: 'ow_land_safe',
+      shortTitle: '陆地迫降 · 翼面安全',
+      title: '情景 1：陆地紧急撤离（机翼完整畅通）',
+      envTag: '陆地撤离',
+      expectedDecision: 'open', // 'open' | 'block'
+      briefing: '飞机迫降在跑道旁草坪并已完全停稳，驾驶舱已发出撤离指令。请透过翼上出口观察窗评估机外情况，决定是否开启此出口！',
+      visual: {
+        surface: 'land', // 'land' | 'water'
+        timeOfDay: 'day', // 'day' | 'dusk' | 'night'
+        wingFire: false,
+        wingBroken: false,
+        waterSubmerged: false,
+        heavyRain: false,
+        smokeLight: false,
+      },
+      commandText: '解开安全带！不要拿行李！向外跨出，沿机翼黑色指引线滑下逃生！',
+      commandEn: 'UNFASTEN SEATBELTS! LEAVE BAGS! GO OUT ON THE WING!',
+      diagnosis: {
+        correctTitle: '判断准确！机翼环境安全，应立即开启翼上出口',
+        wrongTitle: '误判封门！浪费了宝贵的翼上应急撤离通道',
+        basis: '通过观察窗可见 A320 机翼结构完整、翼面无明火与燃油泄漏、逃生路线畅通且无尖锐障碍物。',
+        sopSteps: '拉下顶部塑料护盖 -> 向下拉动红色手柄 -> 向内拉出应急门板并抛向机外（或按航司程序妥善放置）-> 引导旅客踏上机翼沿翼上滑梯撤离。',
+      },
+    },
+    {
+      id: 'ow_land_fire',
+      shortTitle: '陆地迫降 · 翼下发动机起火',
+      title: '情景 2：陆地迫降 + 翼下发动机明火浓烟',
+      envTag: '陆地火情',
+      expectedDecision: 'block',
+      briefing: '飞机中断起飞冲出跑道停稳，撤离警报响起，翼上出口排旅客正准备伸手拉盖开门。请立即观察窗外机翼情况并作出决断！',
+      visual: {
+        surface: 'land',
+        timeOfDay: 'day',
+        wingFire: true,
+        wingBroken: false,
+        waterSubmerged: false,
+        heavyRain: false,
+        smokeLight: true,
+      },
+      commandText: '出口不可用！窗外起火！不要开这个门！向另一侧翼上出口或前后门撤离！',
+      commandEn: 'BLOCK EXIT! FIRE OUTSIDE! GO THAT WAY!',
+      diagnosis: {
+        correctTitle: '果断准确！识别翼下明火浓烟，成功阻止危险开门',
+        wrongTitle: '致命事故！向明火侧开启翼上出口导致火焰与有毒浓烟瞬间灌入客舱',
+        basis: '观察窗清晰显示机翼下方发动机起火，烈焰与浓烟已窜上翼面，逃生路径完全被火势封堵。',
+        sopSteps: '严禁触碰或让旅客打开该侧翼上出口！立即大声制止翼上出口排旅客，高喊封门分流口令，引导转向对侧翼上出口或前后安全主舱门。',
+      },
+    },
+    {
+      id: 'ow_ditch_safe',
+      shortTitle: '水上迫降 · 机翼浮于水面之上',
+      title: '情景 3：水上迫降（机翼高于水线，无火情）',
+      envTag: '水上迫降',
+      expectedDecision: 'open',
+      briefing: '航班实施水上迫降并已漂浮稳定，撤离指令下达。请观察窗外海面水位与机翼的相对位置，决定是否开启此翼上出口！',
+      visual: {
+        surface: 'water',
+        timeOfDay: 'day',
+        wingFire: false,
+        wingBroken: false,
+        waterSubmerged: false,
+        heavyRain: false,
+        smokeLight: false,
+      },
+      commandText: '穿好救生衣，出舱后再充气！跨出窗口上机翼，抓好救生绳！',
+      commandEn: 'LIFE VESTS ON! INFLATE OUTSIDE! GO OUT ON THE WING!',
+      diagnosis: {
+        correctTitle: '判断准确！机翼明显高于水面且无火情，可开启翼上出口',
+        wrongTitle: '误判封门！水上迫降中露出水面的机翼是极其重要的撤离与待援通道',
+        basis: '窗外海面波浪明显低于机翼上表面与窗口下沿，海水不会倒灌，且无海面火情或障碍物。',
+        sopSteps: '开启翼上出口，提醒旅客出舱后再充气救生衣（防止在窄小窗口卡住！），引导旅客登翼并协助连接机翼救生绳或转移至主舱门救生筏。',
+      },
+    },
+    {
+      id: 'ow_ditch_submerged',
+      shortTitle: '水上迫降 · 海浪淹没机翼',
+      title: '情景 4：水上迫降倾斜（海水漫过机翼与窗口下沿）',
+      envTag: '水上高危',
+      expectedDecision: 'block',
+      briefing: '飞机迫降海面后向本侧明显倾斜，风浪较大，旅客急切想打开翼上出口逃生。请立刻查看观察窗外水位！',
+      visual: {
+        surface: 'water',
+        timeOfDay: 'dusk',
+        wingFire: false,
+        wingBroken: false,
+        waterSubmerged: true,
+        heavyRain: true,
+        smokeLight: false,
+      },
+      commandText: '出口不可用！水位太高！不要开门！往高处另一侧出口撤离！',
+      commandEn: 'EXIT UNUSABLE! WATER TOO HIGH! GO TO THE OTHER SIDE!',
+      diagnosis: {
+        correctTitle: '处置正确！及时识别海水漫过机翼，避免海水倒灌加速沉没',
+        wrongTitle: '致命事故！开启被海水淹没侧的翼上出口，大量海水涌入客舱！',
+        basis: '机身侧倾导致本侧机翼已被海浪淹没，浪涌持续拍打窗口下沿，开启出口将直接导致客舱迅速进水下沉。',
+        sopSteps: '严禁开启此翼上出口！立即制止旅客操作拉手，封锁该侧窗口并指挥旅客向高处的对侧翼上出口或前后高水位主门转移。',
+      },
+    },
+    {
+      id: 'ow_land_broken',
+      shortTitle: '陆地迫降 · 机翼折断残骸',
+      title: '情景 5：陆地重着陆（机翼结构折断与锋利残骸阻挡）',
+      envTag: '结构受损',
+      expectedDecision: 'block',
+      briefing: '飞机在复杂地形迫降时本侧起落架折断并发生剧烈刮擦。请观察窗外机翼结构状态，判断是否可用！',
+      visual: {
+        surface: 'land',
+        timeOfDay: 'dusk',
+        wingFire: false,
+        wingBroken: true,
+        waterSubmerged: false,
+        heavyRain: false,
+        smokeLight: true,
+      },
+      commandText: '出口不可用！机翼受损阻塞！不要过来！转向其他出口！',
+      commandEn: 'BLOCK EXIT! OBSTRUCTION OUTSIDE! GO THAT WAY!',
+      diagnosis: {
+        correctTitle: '判断敏锐！识别机翼折断与尖锐残骸，及时规避二次伤害',
+        wrongTitle: '危险决策！机翼结构断裂且布满锋利碎片，强行撤离极易造成严重割伤与坠落',
+        basis: '尽管窗外暂未出现熊熊明火，但机翼已明显断裂变形、伴随燃油雾气与尖锐金属障碍物，不再具备安全通行条件。',
+        sopSteps: '立即判定本出口不可用，封锁出口并迅速引导翼上出口排旅客向安全出口分流。',
+      },
+    },
+    {
+      id: 'ow_night_rain_safe',
+      shortTitle: '夜间暴雨 · 视线差但安全可开',
+      title: '情景 6：夜间暴雨迫降（低能见度辨别——安全可用）',
+      envTag: '夜间辨别',
+      expectedDecision: 'open',
+      briefing: '夜间暴雨中水上迫降，窗外漆黑且雨点密集拍打玻璃，旅客因恐惧不敢靠近窗口。请冷静贴窗仔细确认外部真实状况！',
+      visual: {
+        surface: 'water',
+        timeOfDay: 'night',
+        wingFire: false,
+        wingBroken: false,
+        waterSubmerged: false,
+        heavyRain: true,
+        smokeLight: false,
+      },
+      commandText: '这里安全！穿好救生衣，出舱后再充气！快从这里上机翼！',
+      commandEn: 'THIS WAY! LIFE VESTS ON, INFLATE OUTSIDE! OUT ON THE WING!',
+      diagnosis: {
+        correctTitle: '非常专业！在暗夜暴雨干扰下冷静核实，没有误封可用出口',
+        wrongTitle: '误判封门！暗夜与暴雨本身不是封门理由，确认无火无淹没应果断开启',
+        basis: '借助机翼应急照明微光仔细辨别：机翼完整且明显浮于水面之上，窗外没有火光、没有浓烟、没有障碍物。',
+        sopSteps: '夜间特情切忌因“黑”或“雨大”而主观封门。确认翼面安全且高于水线后，应果断开启并用清晰洪亮的口令建立旅客信心。',
+      },
+    },
+    {
+      id: 'ow_night_fuel_fire',
+      shortTitle: '夜间水上 · 海面燃油暗火',
+      title: '情景 7：夜间水上迫降 + 海面燃油起火',
+      envTag: '夜间火情',
+      expectedDecision: 'block',
+      briefing: '夜间海面迫降，客舱断电，撤离警报响起。请仔细观察窗外夜幕下的机翼与海面情况！',
+      visual: {
+        surface: 'water',
+        timeOfDay: 'night',
+        wingFire: true,
+        wingBroken: false,
+        waterSubmerged: false,
+        heavyRain: false,
+        smokeLight: true,
+      },
+      commandText: '出口不可用！外面水面起火！不要开门！往另一侧撤离！',
+      commandEn: 'BLOCK EXIT! FIRE ON WATER! GO TO THE OTHER SIDE!',
+      diagnosis: {
+        correctTitle: '研判精准！识别夜间海面燃油火光，果断封锁高危出口',
+        wrongTitle: '致命事故！夜间海面燃油起火，开门将导致高温毒烟与火焰危及全舱',
+        basis: '虽然机翼露出水面，但夜幕中翼后海面明显可见橙红色燃油火焰与浓烟反射，属于绝对不可用出口。',
+        sopSteps: '严禁开启该侧翼上出口，立即拦截旅客并指挥向无火一侧转移。',
+      },
+    },
+  ];
+
+  ns.OVERWING_SCENARIOS = OVERWING_SCENARIOS;
+})(window);
