@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A320 客舱应急开门特情训练 Demo · 水上迫降专项</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部状态与控制栏 -->
+    <header class="top-bar">
+      <div class="brand-area">
+        <a class="back-home-btn" href="../index.html" title="返回白教员的学习平台">← 平台首页</a>
+        <div class="brand-icon" aria-hidden="true">✈</div>
+        <div>
+          <h1 class="brand-title">客舱应急开门特情训练系统 <span class="badge-ditching">水上迫降 Ditching</span></h1>
+          <div class="aircraft-switcher" id="aircraftSwitcher" title="预留多机型架构，当前聚焦 A320 1L 门"></div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="mode-toggle" role="group" aria-label="训练模式">
+          <button id="modeGuideBtn" class="mode-btn active" type="button">教学引导</button>
+          <button id="modeExamBtn" class="mode-btn" type="button">盲测考核</button>
+        </div>
+
+        <button id="audioToggleBtn" class="icon-btn active" type="button" title="切换环境与机械音效">🔊 音效开</button>
+        <button id="voiceToggleBtn" class="icon-btn active" type="button" title="切换中文口令播报">🗣️ 口令开</button>
+
+        <div class="timer-pill" title="本次应急处置计时">
+          <span class="timer-dot"></span>
+          <span id="timerDisplay">00:00.0</span>
+        </div>
+
+        <button id="resetBtn" class="btn-secondary" type="button">↺ 重置</button>
+      </div>
+    </header>
+
+    <!-- 主工作区：左侧第一人称客舱交互 + 右侧教员特情台(IOS)与评估 -->
+    <main class="workspace">
+      <!-- 左侧：第一人称客舱交互主舞台 -->
+      <section class="stage-column">
+        <!-- 场景任务简报条 -->
+        <div class="briefing-bar" id="briefingBar">
+          <div class="briefing-meta">
+            <span class="briefing-tag" id="briefingTag">标准水上迫降</span>
+            <span class="briefing-title" id="briefingTitle">场景 1：标准水上迫降</span>
+          </div>
+          <p class="briefing-text" id="briefingText"></p>
+        </div>
+
+        <!-- 实时动态提示 / 口令字幕 -->
+        <div class="toast-banner hidden" id="toastBanner" role="status" aria-live="polite"></div>
+
+        <!-- 第一人称客舱内部实景舱门容器 -->
+        <div class="cabin-viewport" id="cabinViewport">
+          <!-- 客舱环境特效层（断电、浓烟、紧急频闪） -->
+          <div class="cabin-blackout-layer" id="blackoutLayer"></div>
+          <div class="cabin-smoke-layer" id="smokeLayer"></div>
+          <div class="cabin-strobe-layer" id="strobeLayer"></div>
+
+          <!-- 随海况摇晃的客舱主体 -->
+          <div class="cabin-rig" id="cabinRig">
+            <!-- 顶棚与紧急出口指示灯 -->
+            <div class="cabin-ceiling">
+              <div class="exit-sign">
+                <span class="exit-sign-en">EXIT</span>
+                <span class="exit-sign-zh">紧急出口 · 1L</span>
+              </div>
+              <div class="ceiling-spot"></div>
+            </div>
+
+            <!-- 舱壁与门框主区域 -->
+            <div class="cabin-bulkhead">
+              <!-- 左侧舱壁装饰（前服务间/隔板） -->
+              <div class="side-wall left-wall">
+                <div class="wall-placard">
+                  <div class="placard-title">DOOR 1L</div>
+                  <div class="placard-sub">SLIDE / RAFT</div>
+                  <div class="placard-note">DITCHING CHECK:<br/>WATERLINE BELOW SILL</div>
+                </div>
+                <div class="wall-light-strip"></div>
+              </div>
+
+              <!-- 门框中心（包含门外海面画布 + 可开启的 A320 舱门本体） -->
+              <div class="door-opening-frame" id="doorOpeningFrame">
+                <!-- 1. 门外实时海面与滑梯救生筏视景（开门后显现） -->
+                <div class="exterior-layer">
+                  <canvas id="exteriorCanvas" width="380" height="540"></canvas>
+                  <div class="exterior-status-pill hidden" id="exteriorStatusPill"></div>
+
+                  <!-- 阵风锁状态徽章（门开后可见） -->
+                  <div class="gust-lock-badge hidden" id="gustLockBadge">
+                    <span class="gust-dot"></span> 阵风锁 (GUST LOCK) 已锁定
+                  </div>
+
+                  <!-- 红色人工充气手柄（门开且已预位后暴露在门框右侧门槛处） -->
+                  <button
+                    id="manualInflateBtn"
+                    class="manual-inflate-handle hidden"
+                    type="button"
+                    title="滑梯未自动充气时用力拉动此红色人工充气手柄"
+                  >
+                    <span class="mih-strap">PULL</span>
+                    <span class="mih-label">人工充气手柄</span>
+                  </button>
+
+                  <!-- 助力失效时连续推门按钮浮层 -->
+                  <div class="manual-push-overlay hidden" id="manualPushOverlay">
+                    <div class="push-alert">⚠ 气瓶助力失效！舱门沉重</div>
+                    <div class="push-bar-track"><div class="push-bar-fill" id="pushBarFill"></div></div>
+                    <button id="manualPushBtn" class="btn-push-door" type="button">💪 用力向外推门（<span id="pushCountText">0/3</span>）</button>
+                  </div>
+                </div>
+
+                <!-- 2. 可向左侧外摆开启的 A320 1L 主舱门本体 -->
+                <div class="a320-door" id="a320Door">
+                  <!-- 顶部锁钩状态机械视窗 -->
+                  <div class="door-top-section">
+                    <div class="lock-indicator-housing" title="舱门锁定机械指示窗">
+                      <span class="micro-label">DOOR LOCKING</span>
+                      <div class="lock-window locked" id="lockWindow">LOCKED</div>
+                    </div>
+                  </div>
+
+                  <!-- 观察窗 + 警示灯簇 -->
+                  <div class="door-window-row">
+                    <!-- 可点击放大的观察窗 -->
+                    <button
+                      id="windowPortalBtn"
+                      class="window-portal"
+                      type="button"
+                      title="点击贴近观察窗评估外部水位与火情"
+                    >
+                      <canvas id="windowCanvas" width="136" height="176"></canvas>
+                      <!-- 解除预位时的警示带 -->
+                      <div class="warning-strap hidden" id="warningStrap">
+                        <span>DISARMED</span>
+                      </div>
+                      <div class="window-hover-hint">👁 点击贴窗观察</div>
+                    </button>
+
+                    <!-- A320 标志性双警示灯（CABIN PRESSURE / SLIDE ARMED） -->
+                    <div class="indicator-cluster">
+                      <div class="ind-lamp" id="cabinPressureLamp" title="客舱余压警示红灯：闪烁表示客舱仍有压差，严禁强开">
+                        <div class="lamp-lens red"></div>
+                        <span class="lamp-text">CABIN<br/>PRESSURE</span>
+                      </div>
+                      <div class="ind-lamp" id="slideArmedLamp" title="滑梯预位白灯：预位且提手柄时亮起提示">
+                        <div class="lamp-lens white"></div>
+                        <span class="lamp-text">SLIDE<br/>ARMED</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 中部核心操作区：左/中为大门操作手柄，右为滑梯预位杆与安全销 -->
+                  <div class="door-controls-row">
+                    <!-- 舱门操作手柄（向上抬起开启） -->
+                    <div class="door-handle-assembly">
+                      <div class="micro-label">DOOR CONTROL HANDLE · 向上抬起开启</div>
+                      <button
+                        id="doorHandleBtn"
+                        class="door-control-handle"
+                        type="button"
+                        title="点击向上抬起 A320 舱门操作手柄并推开舱门"
+                      >
+                        <div class="handle-pivot"></div>
+                        <div class="handle-bar">
+                          <span class="handle-arrow">▲ LIFT UP</span>
+                        </div>
+                      </button>
+                    </div>
+
+                    <!-- 滑梯预位机构（预位杆 + 红色安全销） -->
+                    <div class="arming-assembly">
+                      <div class="micro-label">SLIDE ARMING</div>
+                      <div class="arming-body">
+                        <div class="arming-status-pill armed" id="armingStatusPill">ARMED</div>
+
+                        <button
+                          id="armingLeverBtn"
+                          class="arming-lever armed"
+                          type="button"
+                          title="点击切换滑梯预位杆（向下 ARMED / 向上 DISARMED）"
+                        >
+                          <span class="lever-knob"></span>
+                          <span class="lever-guide-up">DISARM</span>
+                          <span class="lever-guide-down">ARMED</span>
+                        </button>
+
+                        <!-- 安全销（插在锁孔中时会锁死预位杆） -->
+                        <button
+                          id="safetyPinBtn"
+                          class="safety-pin stowed"
+                          type="button"
+                          title="安全销：点击拔出或插入锁孔（拔出后才可将预位杆拨至 ARMED）"
+                        >
+                          <span class="pin-ring"></span>
+                          <span class="pin-flag" id="safetyPinText">安全销已收纳</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 底部滑梯救生筏包（Slide/Raft Bustle）与压力表 -->
+                  <div class="slide-bustle">
+                    <div class="bustle-header">
+                      <span>ESCAPE SLIDE / RAFT CONTAINER</span>
+                      <span class="pressure-gauge" title="滑梯气瓶压力表（指针处于绿色正常区）">
+                        <span class="gauge-dial"><span class="gauge-needle"></span></span>
+                        <span>3000 PSI · OK</span>
+                      </span>
+                    </div>
+                    <div class="bustle-ribs"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 右侧舱壁：辅助抓手（Assist Handle）与乘务员站位提示 -->
+              <div class="side-wall right-wall">
+                <div class="assist-handle-zone">
+                  <div class="micro-label">ASSIST HANDLE<br/>辅助抓手</div>
+                  <button
+                    id="assistHandleBtn"
+                    class="assist-handle-btn"
+                    type="button"
+                    title="应急开门前必须一手紧抓辅助抓手，防止被气浪或拥挤旅客冲出机外"
+                  >
+                    <span class="assist-bar"></span>
+                    <span class="assist-badge" id="assistBadge">未抓持</span>
+                  </button>
+                </div>
+                <div class="wall-light-strip"></div>
+              </div>
+            </div>
+
+            <!-- 客舱地板荧光撤离指引带 -->
+            <div class="cabin-floor">
+              <div class="floor-path-strip"></div>
+              <div class="floor-sill-plate">DOOR 1L SILL · 门槛</div>
+              <div class="floor-path-strip"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部乘务员决策与口令执行栏 -->
+        <div class="crew-action-bar">
+          <button id="actInspectBtn" class="action-btn btn-inspect" type="button">
+            <span class="act-icon">👁</span>
+            <span class="act-text">贴窗观察外部</span>
+          </button>
+          <button id="actGripBtn" class="action-btn btn-grip" type="button">
+            <span class="act-icon">✋</span>
+            <span class="act-text" id="actGripLabel">紧抓辅助抓手</span>
+          </button>
+          <button id="actEvacBtn" class="action-btn btn-evac" type="button">
+            <span class="act-icon">📢</span>
+            <span class="act-text">指挥水上撤离</span>
+          </button>
+          <button id="actBlockBtn" class="action-btn btn-block" type="button">
+            <span class="act-icon">🚫</span>
+            <span class="act-text">封锁出口分流</span>
+          </button>
+          <button id="actReportBtn" class="action-btn btn-report" type="button">
+            <span class="act-icon">📞</span>
+            <span class="act-text">报告余压/异常</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 右侧：教员特情控制台 (IOS) 与 SOP 实时评估面板 -->
+      <aside class="ios-panel">
+        <div class="ios-tabs" role="tablist">
+          <button id="tabIosBtn" class="ios-tab active" type="button" role="tab">🎛 教员特情台 (IOS)</button>
+          <button id="tabSopBtn" class="ios-tab" type="button" role="tab">📋 SOP 实时评估 <span class="score-chip" id="scoreChip">100</span></button>
+        </div>
+
+        <!-- Tab 1: 教员特情控制台 -->
+        <div id="tabIosContent" class="ios-tab-pane active">
+          <div class="ios-blind-box">
+            <button id="randomExamBtn" class="btn-random-exam" type="button">🎲 随机抽取水上迫降盲测题</button>
+            <p class="ios-hint-small">自动切入盲测模式并隐藏场景剧透，逼真考验观察窗研判能力</p>
+          </div>
+
+          <div class="ios-section">
+            <h2 class="ios-heading">预设水上迫降特情库（7 场景）</h2>
+            <div class="scenario-list" id="scenarioList"></div>
+          </div>
+
+          <div class="ios-section">
+            <h2 class="ios-heading">实时环境与故障注入（自定义特情）</h2>
+
+            <div class="control-group">
+              <div class="control-row-label">
+                <span>舱外海面水位高度</span>
+                <strong id="waterLevelVal">26%（低于门槛·安全）</strong>
+              </div>
+              <input id="ctrlWaterLevel" type="range" min="10" max="92" value="26" />
+              <div class="range-marks">
+                <span>低水位安全</span>
+                <span class="sill-mark">▲ 55 门槛线</span>
+                <span>高水位倒灌</span>
+              </div>
+            </div>
+
+            <div class="control-grid-2">
+              <label class="select-field">
+                <span>海况风浪</span>
+                <select id="ctrlSeaState">
+                  <option value="0">平稳海面</option>
+                  <option value="1" selected>中浪颠簸</option>
+                  <option value="2">狂风巨浪 + 暴雨</option>
+                </select>
+              </label>
+
+              <label class="select-field">
+                <span>光照时段</span>
+                <select id="ctrlTimeOfDay">
+                  <option value="day" selected>白昼阴天</option>
+                  <option value="dusk">黄昏暮色</option>
+                  <option value="night">夜间黑海</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="toggle-grid">
+              <label class="toggle-item"><input type="checkbox" id="ctrlOutsideFire" /> <span>🔥 海面燃油起火</span></label>
+              <label class="toggle-item"><input type="checkbox" id="ctrlBlackout" /> <span>🌑 客舱应急断电</span></label>
+              <label class="toggle-item"><input type="checkbox" id="ctrlSmoke" /> <span>💨 客舱浓烟遮挡</span></label>
+              <label class="toggle-item"><input type="checkbox" id="ctrlResidualPressure" /> <span>🔴 余压红灯闪烁</span></label>
+              <label class="toggle-item"><input type="checkbox" id="ctrlDisarmedTrap" /> <span>⚠️ 未预位陷阱</span></label>
+              <label class="toggle-item"><input type="checkbox" id="ctrlPowerAssistFail" /> <span>⚙️ 气瓶助力失效</span></label>
+              <label class="toggle-item"><input type="checkbox" id="ctrlAutoInflateFail" /> <span>🛟 自动充气失败</span></label>
+              <label class="toggle-item"><input type="checkbox" id="ctrlManualInflateFail" /> <span>❌ 人工充气失效</span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: SOP 实时评估与操作日志 -->
+        <div id="tabSopContent" class="ios-tab-pane">
+          <div class="sop-score-card">
+            <div>
+              <div class="sop-score-label">当前演练评分</div>
+              <div class="sop-score-value" id="sopScoreDisplay">100</div>
+            </div>
+            <div class="sop-status-summary" id="sopPhaseText">待观察评估外部环境</div>
+          </div>
+
+          <div class="ios-section">
+            <h2 class="ios-heading">关键 SOP 检查点</h2>
+            <ul class="sop-checklist" id="sopChecklist"></ul>
+          </div>
+
+          <div class="ios-section">
+            <h2 class="ios-heading">操作时间线记录</h2>
+            <div class="event-log" id="eventLog"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 弹窗 1：贴窗近距离观察放大视口 -->
+  <div class="modal-backdrop hidden" id="windowZoomModal" role="dialog" aria-modal="true" aria-labelledby="zoomModalTitle">
+    <div class="modal-card zoom-modal-card">
+      <div class="modal-header">
+        <h2 id="zoomModalTitle">👁 1L 舱门观察窗 · 近距离外部环境评估</h2>
+        <button id="closeZoomBtn" class="modal-close" type="button">✕</button>
+      </div>
+      <div class="zoom-viewport-frame">
+        <canvas id="zoomCanvas" width="560" height="360"></canvas>
+      </div>
+      <div class="zoom-assessment-bar" id="zoomAssessmentBar">
+        <div class="zoom-guide-note" id="zoomGuideNote">
+          请观察海面水位与门槛参考线（SILL LINE）的相对高度，同时确认是否存在明火、浓烟或漂浮障碍物。
+        </div>
+        <div class="zoom-actions">
+          <label class="inline-check">
+            <input type="checkbox" id="toggleSillGuide" checked />
+            <span>显示门槛参考线</span>
+          </label>
+          <button id="confirmInspectBtn" class="btn-primary" type="button">✓ 评估完成，返回舱门操作</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 2：演练结算复盘报告 -->
+  <div class="modal-backdrop hidden" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal-card debrief-modal-card">
+      <div class="debrief-header" id="debriefHeader">
+        <div class="debrief-badge" id="debriefBadge">PASS</div>
+        <div>
+          <h2 id="debriefTitle">处置正确！符合水上迫降应急 SOP</h2>
+          <p id="debriefSub">耗时 00:08.2 · 得分 100 分</p>
+        </div>
+      </div>
+
+      <div class="debrief-body">
+        <div class="debrief-section">
+          <h3>本场景真相与标准策略</h3>
+          <p id="debriefTruth"></p>
+        </div>
+
+        <div class="debrief-section">
+          <h3>操作复盘明细</h3>
+          <ul class="debrief-audit-list" id="debriefAuditList"></ul>
+        </div>
+
+        <div class="debrief-takeaway">
+          <strong>✈ 航空安全要点：</strong>
+          <span id="debriefTakeaway"></span>
+        </div>
+      </div>
+
+      <div class="debrief-footer">
+        <button id="debriefRetryBtn" class="btn-secondary" type="button">↺ 重练本场景</button>
+        <button id="debriefNextRandomBtn" class="btn-primary" type="button">🎲 挑战下一题盲测</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/aircraft-config.js"></script>
+  <script src="js/scenarios.js"></script>
+  <script src="js/audio-engine.js"></script>
+  <script src="js/ocean-renderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b182e" />
+      <stop offset="55%" stop-color="#132c52" />
+      <stop offset="100%" stop-color="#0a2540" />
+    </linearGradient>
+    <linearGradient id="door" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e5e9ef" />
+      <stop offset="100%" stop-color="#bcc5d2" />
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#94a3b8" />
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0e7490" />
+      <stop offset="100%" stop-color="#082f49" />
+    </linearGradient>
+    <linearGradient id="raft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde047" />
+      <stop offset="100%" stop-color="#eab308" />
+    </linearGradient>
+    <clipPath id="winClip">
+      <rect x="135" y="102" width="112" height="148" rx="44" />
+    </clipPath>
+  </defs>
+
+  <!-- 背景客舱 -->
+  <rect width="800" height="450" fill="url(#bg)" />
+
+  <!-- 背景装饰网格光晕 -->
+  <circle cx="620" cy="140" r="190" fill="#38bdf8" opacity="0.1" />
+  <circle cx="240" cy="360" r="160" fill="#0ea5e9" opacity="0.09" />
+
+  <!-- 顶部 EXIT 指示灯 -->
+  <rect x="138" y="24" width="134" height="28" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="2" />
+  <text x="205" y="43" text-anchor="middle" fill="#ecfdf5" font-family="-apple-system, PingFang SC, sans-serif" font-size="13" font-weight="800" letter-spacing="1.5">EXIT · 1L</text>
+
+  <!-- 左侧 A320 舱门主体插画 -->
+  <rect x="86" y="64" width="238" height="356" rx="22" fill="#1e293b" stroke="#334155" stroke-width="5" />
+  <rect x="96" y="74" width="218" height="336" rx="16" fill="url(#door)" />
+
+  <!-- 门锁视窗 -->
+  <rect x="166" y="82" width="78" height="15" rx="4" fill="#10b981" />
+  <text x="205" y="93" text-anchor="middle" fill="#022c22" font-family="monospace" font-size="9.5" font-weight="900">LOCKED</text>
+
+  <!-- 观察窗（海面 + 门槛基准线） -->
+  <rect x="131" y="98" width="120" height="156" rx="48" fill="#334155" />
+  <g clip-path="url(#winClip)">
+    <rect x="135" y="102" width="112" height="148" fill="url(#sky)" />
+    <path d="M125 198 Q160 186 195 198 T265 196 L265 256 L125 256 Z" fill="url(#sea)" />
+    <path d="M125 212 Q165 202 205 214 T265 210 L265 256 L125 256 Z" fill="#0c4a6e" />
+    <!-- 门槛基准线 -->
+    <line x1="138" y1="184" x2="244" y2="184" stroke="#34d399" stroke-width="2" stroke-dasharray="6 4" />
+  </g>
+  <rect x="135" y="102" width="112" height="148" rx="44" fill="none" stroke="#475569" stroke-width="4" />
+
+  <!-- 警示灯簇 -->
+  <rect x="260" y="124" width="44" height="96" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+  <rect x="270" y="138" width="24" height="14" rx="3" fill="#ef4444" />
+  <text x="282" y="164" text-anchor="middle" fill="#cbd5e1" font-family="sans-serif" font-size="6.5" font-weight="800">PRESS</text>
+  <rect x="270" y="178" width="24" height="14" rx="3" fill="#f8fafc" />
+  <text x="282" y="204" text-anchor="middle" fill="#cbd5e1" font-family="sans-serif" font-size="6.5" font-weight="800">ARMED</text>
+
+  <!-- 舱门操作手柄与预位杆 -->
+  <rect x="112" y="266" width="108" height="44" rx="8" fill="#64748b" stroke="#334155" stroke-width="2" />
+  <circle cx="128" cy="288" r="10" fill="#cbd5e1" stroke="#1e293b" stroke-width="2" />
+  <rect x="132" y="280" width="76" height="16" rx="5" fill="#fde047" stroke="#334155" stroke-width="1.5" />
+
+  <rect x="230" y="266" width="70" height="44" rx="8" fill="#334155" />
+  <rect x="236" y="272" width="58" height="14" rx="4" fill="#10b981" />
+  <text x="265" y="282" text-anchor="middle" fill="#022c22" font-family="sans-serif" font-size="8" font-weight="900">ARMED</text>
+  <rect x="236" y="291" width="58" height="13" rx="4" fill="#dc2626" />
+  <text x="265" y="300" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="7.5" font-weight="800">PIN</text>
+
+  <!-- 底部滑梯包 -->
+  <rect x="112" y="324" width="188" height="72" rx="10" fill="#b4becb" stroke="#64748b" stroke-width="2" />
+  <text x="206" y="346" text-anchor="middle" fill="#334155" font-family="sans-serif" font-size="9.5" font-weight="800">SLIDE / RAFT CONTAINER</text>
+  <!-- 黄色救生筏示意 -->
+  <path d="M148 364 L264 364 L274 384 L138 384 Z" fill="url(#raft)" stroke="#a16207" stroke-width="2" />
+
+  <!-- 右侧辅助抓手 -->
+  <rect x="334" y="176" width="16" height="94" rx="8" fill="#34d399" stroke="#065f46" stroke-width="2" />
+
+  <!-- 右侧标题信息区 -->
+  <g transform="translate(392, 92)">
+    <rect x="0" y="0" width="170" height="28" rx="14" fill="rgba(56,189,248,0.18)" stroke="rgba(56,189,248,0.5)" />
+    <text x="85" y="19" text-anchor="middle" fill="#7dd3fc" font-family="-apple-system, PingFang SC, sans-serif" font-size="12.5" font-weight="800">AIRBUS A320 · DITCHING</text>
+
+    <text x="0" y="76" fill="#ffffff" font-family="-apple-system, PingFang SC, sans-serif" font-size="34" font-weight="900">水上迫降应急开门</text>
+    <text x="0" y="118" fill="#38bdf8" font-family="-apple-system, PingFang SC, sans-serif" font-size="28" font-weight="800">客舱特情互动实训</text>
+
+    <text x="0" y="160" fill="#cbd5e1" font-family="-apple-system, PingFang SC, sans-serif" font-size="15.5">观察窗水位研判 · 预位杆与安全销 · 人工充气</text>
+
+    <!-- 特性标签 -->
+    <g transform="translate(0, 194)">
+      <rect x="0" y="0" width="106" height="32" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-opacity="0.45" />
+      <text x="53" y="21" text-anchor="middle" fill="#e0f2fe" font-family="-apple-system, PingFang SC, sans-serif" font-size="12.5" font-weight="700">7 大水上特情</text>
+
+      <rect x="118" y="0" width="106" height="32" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-opacity="0.5" />
+      <text x="171" y="21" text-anchor="middle" fill="#fef3c7" font-family="-apple-system, PingFang SC, sans-serif" font-size="12.5" font-weight="700">教员台 IOS</text>
+
+      <rect x="236" y="0" width="106" height="32" rx="8" fill="#1e293b" stroke="#34d399" stroke-opacity="0.5" />
+      <text x="289" y="21" text-anchor="middle" fill="#d1fae5" font-family="-apple-system, PingFang SC, sans-serif" font-size="12.5" font-weight="700">盲测自动评分</text>
+    </g>
+  </g>
+</svg>
