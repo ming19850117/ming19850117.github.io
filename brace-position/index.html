@@ -1039,13 +1039,13 @@
         role: 'crew',
         title: '乘务员 · 面向机头（无舱壁）',
         shortTag: '4.2.2',
-        image: 'assets/crew_fwd_nobulk.jpg?v=nohat1',
+        image: 'assets/crew_fwd_nobulk.jpg?v=fix1',
         intro: '面向机头且前方无舱壁。迫降减速时人体因惯性向前甩动，需依靠四点式安全带固定躯干，下颏紧贴胸部，双手平放大腿，双腿伸展脚平放地板。',
         parts: [
           {
             id: 'head', num: '1', label: '头部颈部',
-            anchor: { x: 535, y: 165 }, labelPos: { x: 825, y: 108 },
-            closeup: 'assets/crew_head_closeup.jpg?v=nohat1',
+            anchor: { x: 510, y: 142 }, labelPos: { x: 825, y: 108 },
+            zoom: { x: 51, y: 24, scale: 340 },
             stdShort: '下颏置于胸部',
             options: [
               { id: 'chin_chest', label: '下颏置于胸部（低头收下巴）', desc: '缩小头部前甩空间，保护颈椎', safe: true, principle: '下颏紧贴胸部可有效抑制前向减速时头部剧烈摆动与颈部拉伤。', ref: '4.2.2(3)' },
@@ -1055,8 +1055,8 @@
           },
           {
             id: 'belt', num: '2', label: '背部与安全带',
-            anchor: { x: 502, y: 305 }, labelPos: { x: 165, y: 175 },
-            closeup: 'assets/crew_harness_closeup.jpg',
+            anchor: { x: 510, y: 295 }, labelPos: { x: 165, y: 175 },
+            zoom: { x: 51, y: 50, scale: 350 },
             stdShort: '背部紧靠 · 四点式低位系紧',
             options: [
               { id: 'tight_low', label: '上下背部紧靠靠背，腰带低位系紧、肩带贴合不扭曲', desc: '锁扣按制造商说明正确定位', safe: true, principle: '低位腰带将冲击力分散到坚固的骨盆上，背部紧靠消除躯干二次撞击。', ref: '4.2.2(1)-(2)' },
@@ -1065,8 +1065,8 @@
           },
           {
             id: 'arms', num: '3', label: '手臂与物品',
-            anchor: { x: 576, y: 330 }, labelPos: { x: 825, y: 270 },
-            closeup: 'assets/crew_hands_closeup.jpg',
+            anchor: { x: 580, y: 325 }, labelPos: { x: 825, y: 270 },
+            zoom: { x: 58, y: 58, scale: 360 },
             stdShort: '双手平放大腿 · 无 PED',
             options: [
               { id: 'hands_lap', label: '双手平放在大腿上（不持任何设备）', desc: '符合前向乘务员标准手位', safe: true, principle: '双手放于大腿上稳定重心，且不携带 PED 避免成为飞溅物。', ref: '4.2.1 / 4.2.2(4)' },
@@ -1076,8 +1076,8 @@
           },
           {
             id: 'legs', num: '4', label: '腿部与脚',
-            anchor: { x: 656, y: 512 }, labelPos: { x: 825, y: 455 },
-            zoom: { x: 64, y: 88, scale: 340 },
+            anchor: { x: 700, y: 495 }, labelPos: { x: 835, y: 455 },
+            zoom: { x: 70, y: 88, scale: 300 },
             stdShort: '双腿伸展 · 脚平放地板',
             options: [
               { id: 'extend_flat', label: '脚和腿稍微分开，尽可能伸展腿，脚平放地板', desc: '无舱壁前向标准腿位（滑行落地穿平底鞋）', safe: true, principle: '前方无舱壁时充分伸展双腿并平放地板，可避免小腿向后甩撞座椅底座。', ref: '4.2.2(5)-(6)' },
@@ -1091,13 +1091,13 @@
         role: 'crew',
         title: '乘务员 · 面向机头（有舱壁）',
         shortTag: '4.2.2(7)',
-        image: 'assets/crew_fwd_bulk.jpg?v=nohat1',
+        image: 'assets/crew_fwd_bulk.jpg?v=fix1',
         intro: '面向机头且前方紧邻舱壁。高频易错点：脚平放地板向前伸至脚尖轻触舱壁，但严禁将脚踩到舱壁上！',
         parts: [
           {
             id: 'head', num: '1', label: '头部颈部',
-            anchor: { x: 452, y: 158 }, labelPos: { x: 830, y: 112 },
-            closeup: 'assets/crew_head_closeup.jpg?v=nohat1',
+            anchor: { x: 510, y: 142 }, labelPos: { x: 830, y: 112 },
+            zoom: { x: 51, y: 24, scale: 340 },
             stdShort: '下颏置于胸部',
             options: [
               { id: 'chin_chest', label: '下颏置于胸部（低头收下巴）', desc: '控制头部向前甩动幅度', safe: true, principle: '下颏贴胸可有效避免前向冲击时头部前甩撞击舱壁或引发挥鞭伤。', ref: '4.2.2(3)' },
@@ -1106,8 +1106,8 @@
           },
           {
             id: 'belt', num: '2', label: '背部与安全带',
-            anchor: { x: 425, y: 310 }, labelPos: { x: 150, y: 165 },
-            closeup: 'assets/crew_harness_closeup.jpg',
+            anchor: { x: 510, y: 298 }, labelPos: { x: 150, y: 165 },
+            zoom: { x: 51, y: 50, scale: 350 },
             stdShort: '紧靠靠背 · 四点式低位系紧',
             options: [
               { id: 'tight_low', label: '上下背部紧靠靠背，低位腰带+肩带系紧不扭曲', desc: '锁扣居中正确定位', safe: true, principle: '紧靠靠背并系紧四点式安全带，将冲击力安全传递至座椅结构。', ref: '4.2.2(1)-(2)' },
@@ -1116,8 +1116,8 @@
           },
           {
             id: 'arms', num: '3', label: '手臂与物品',
-            anchor: { x: 528, y: 332 }, labelPos: { x: 150, y: 365 },
-            closeup: 'assets/crew_hands_closeup.jpg',
+            anchor: { x: 590, y: 325 }, labelPos: { x: 150, y: 365 },
+            zoom: { x: 59, y: 58, scale: 360 },
             stdShort: '双手放大腿 · 不撑舱壁',
             options: [
               { id: 'hands_lap', label: '双手放在大腿上（不持设备）', desc: '标准前向乘务员手部姿势', safe: true, principle: '双手安放于大腿，避免前伸撑壁导致上肢受力折断。', ref: '4.2.1 / 4.2.2(4)' },
@@ -1127,8 +1127,8 @@
           },
           {
             id: 'legs', num: '4', label: '脚尖与舱壁',
-            anchor: { x: 668, y: 506 }, labelPos: { x: 840, y: 445 },
-            closeup: 'assets/crew_feet_bulk_closeup.jpg',
+            anchor: { x: 680, y: 500 }, labelPos: { x: 840, y: 445 },
+            zoom: { x: 68, y: 90, scale: 320 },
             stdShort: '脚平放 · 脚尖碰壁不踩壁',
             options: [
               { id: 'toe_touch_wall', label: '脚和腿稍微分开，脚平放地板，向前直到脚尖碰到舱壁', desc: '关键红线：不要将脚踩到舱壁上！', safe: true, principle: '脚平放地板且脚尖轻触舱壁，可预先消除脚部向前撞击舱壁的加速度空间。', ref: '4.2.2(5),(7)' },
@@ -1142,7 +1142,7 @@
         role: 'crew',
         title: '乘务员 · 面向机尾',
         shortTag: '4.2.3',
-        image: 'assets/crew_aft.jpg?v=nohat1',
+        image: 'assets/crew_aft.jpg?v=fix1',
         intro: '面向机尾方向（背对机头、正对客舱旅客）。迫降减速时人体被惯性压向椅背！头部必须向后紧靠头枕，手臂胸前交叉不握肩带，膝盖弯曲 90°。',
         parts: [
           {
@@ -1192,16 +1192,16 @@
         id: 'pax_std',
         title: '普通旅客 · 前向座椅（紧凑间距）',
         shortTag: '4.3.1',
-        image: 'assets/pax_std.jpg',
+        image: 'assets/pax_std.jpg?v=fix2',
         intro: '紧凑经济舱前向旅客座椅（仅腰带式安全带）。重点掌握 4.3.1(9)-(10) 的 6 大高危禁忌，学会一眼识别并纠正旅客危险习惯动作！',
         parts: [
           {
-            id: 'head', num: '1', label: '头抵前排椅背',
-            anchor: { x: 604, y: 175 }, labelPos: { x: 840, y: 112 },
-            closeup: 'assets/pax_head_closeup.jpg',
-            stdShort: '下巴贴胸 · 额头直抵椅背',
+            id: 'head', num: '1', label: '头抵前排小桌板',
+            anchor: { x: 605, y: 255 }, labelPos: { x: 840, y: 140 },
+            zoom: { x: 60, y: 45, scale: 330 },
+            stdShort: '下巴贴胸 · 头低抵小桌板避开屏幕',
             options: [
-              { id: 'bend_head_rest', label: '下巴紧贴胸部，向前弯曲，头抵前排椅背', desc: '预先抵住碰撞表面（标准）', safe: true, principle: '通过前弯并把头预先抵在前排椅背上，从根本上消除头部二次撞击加速距离。', ref: '4.1.2 / 4.3.1(3)-(5)' },
+              { id: 'bend_head_rest', label: '下巴紧贴胸部，深向前弯，头抵前排椅背小桌板位置（避开上方屏幕）', desc: '预先抵住碰撞表面且避开坚硬脆弱的屏幕（标准）', safe: true, principle: '通过深前弯并把头预先抵在前排椅背小桌板位置，既彻底消除头部二次撞击加速距离，又避开上方坚硬脆弱的娱乐屏幕。', ref: '4.1.2 / 4.3.1(3)-(5)' },
               { id: 'upright', label: '保持直立坐姿不弯腰', desc: '以为系了安全带坐直就行', safe: false, injuryTitle: '严重头部二次撞击伤', consequence: '仅靠腰带约束时，直立坐姿会导致上半身向前折叠，头部高速猛撞紧凑的前排椅背！', ref: '4.3.1(10)' },
               { id: 'tilt_back', label: '弯腰但抬头后仰（颈部伸展）', desc: '眼睛往前看，下巴没有贴胸', safe: false, injuryTitle: '颈部、喉部严重受伤风险', consequence: '4.3.1(9) 明确指出：旅客应避免头部向后倾斜，颈部应向前弯曲以减少颈部和喉部受伤。', ref: '4.3.1(9)' },
               { id: 'shield_neighbor', label: '歪身用身体去保护邻座旅客', desc: '试图帮旁边亲友稳住身体', safe: false, injuryTitle: '双方受伤风险同时倍增', consequence: '4.3.1(10) 明确禁止用身体保护邻座或协助他人保持支撑位置，这会增加双方受伤风险。', ref: '4.3.1(10)' }
@@ -1209,8 +1209,8 @@
           },
           {
             id: 'belt', num: '2', label: '腰带式安全带',
-            anchor: { x: 370, y: 336 }, labelPos: { x: 145, y: 336 },
-            closeup: 'assets/pax_belt_closeup.jpg',
+            anchor: { x: 380, y: 337 }, labelPos: { x: 145, y: 336 },
+            zoom: { x: 38, y: 60, scale: 350 },
             stdShort: '低位系紧 · 不可扭曲',
             options: [
               { id: 'tight_low', label: '紧靠靠背，安全带系紧且不扭曲', desc: '防止向前滑动', safe: true, principle: '贴紧骨盆系紧安全带可有效限制躯干前滑，防止膝盖与骨盆猛撞前座下方。', ref: '4.3.1(1)-(2)' },
@@ -1219,8 +1219,8 @@
           },
           {
             id: 'arms', num: '3', label: '手臂与手位',
-            anchor: { x: 520, y: 425 }, labelPos: { x: 840, y: 300 },
-            closeup: 'assets/pax_shins_closeup.jpg',
+            anchor: { x: 500, y: 422 }, labelPos: { x: 840, y: 300 },
+            zoom: { x: 50, y: 74, scale: 340 },
             stdShort: '抱住小腿 / 放头顶（不垫头）',
             options: [
               { id: 'hands_top_or_legs', label: '双手放头顶 / 抱住小腿（或放小腿两侧）', desc: '抱住小腿可提供更稳定的位置', safe: true, principle: '双手置于头顶或抱住小腿，既稳定身体又不把手/前臂置于头部与椅背的撞击夹层之间。', ref: '4.3.1(6)' },
@@ -1231,8 +1231,8 @@
           },
           {
             id: 'legs', num: '4', label: '双脚位置',
-            anchor: { x: 552, y: 496 }, labelPos: { x: 840, y: 458 },
-            closeup: 'assets/pax_shins_closeup.jpg',
+            anchor: { x: 490, y: 500 }, labelPos: { x: 840, y: 458 },
+            zoom: { x: 49, y: 89, scale: 320 },
             stdShort: '双脚平放地板尽量向后',
             options: [
               { id: 'feet_back', label: '双脚平放在地板上，尽量向后收', desc: '标准旅客腿位（防止撞前座下梁）', safe: true, principle: '双脚尽量向后平放地板，可大幅减少冲击时小腿向前摆动撞击前排座椅底部横梁骨折的风险。', ref: '4.3.1(7)' },
@@ -1245,13 +1245,13 @@
         id: 'pax_pregnant',
         title: '特殊旅客 · 孕妇 / 受限旅客',
         shortTag: '4.5',
-        image: 'assets/pax_pregnant.jpg',
+        image: 'assets/pax_pregnant.jpg?v=fix2',
         intro: '适用于孕妇、身体受限或受空间限制的旅客（4.5，医学与工程专家建议）。重点关注安全带绕在腹部以下低位、双腿宽分开以及两手交叠放头后不交叉手指！',
         parts: [
           {
             id: 'belt', num: '1', label: '安全带低位',
-            anchor: { x: 465, y: 326 }, labelPos: { x: 155, y: 340 },
-            zoom: { x: 45, y: 58, scale: 350 },
+            anchor: { x: 420, y: 332 }, labelPos: { x: 155, y: 340 },
+            zoom: { x: 42, y: 59, scale: 350 },
             stdShort: '系在腹部以下低处并系紧',
             options: [
               { id: 'below_belly', label: '安全带系在腹部以下低处并系紧，不扭曲', desc: '避开隆起腹部，压于骨盆下方', safe: true, principle: '安全带系在腹部以下低处并拉紧，由骨盆承受减速载荷，最大限度保护腹部与胎儿。', ref: '4.5(2)' },
@@ -1260,8 +1260,8 @@
           },
           {
             id: 'arms', num: '2', label: '头后交叠双手',
-            anchor: { x: 496, y: 134 }, labelPos: { x: 155, y: 125 },
-            zoom: { x: 51, y: 24, scale: 340 },
+            anchor: { x: 520, y: 152 }, labelPos: { x: 155, y: 125 },
+            zoom: { x: 52, y: 26, scale: 340 },
             stdShort: '两手交叠放头后 · 不交叉手指',
             options: [
               { id: 'overlap_hands', label: '两手交叠放头后（不交叉手指），肘部缩紧（或放小腿两侧）', desc: '关键细节：交叠手掌，不要十指交叉！', safe: true, principle: '两手交叠放于头后并缩紧肘部，既能保护头部，又避免冲击挤压时手指互相绞断。', ref: '4.5(4)' },
@@ -1271,8 +1271,8 @@
           },
           {
             id: 'head', num: '3', label: '分腿与前弯',
-            anchor: { x: 545, y: 175 }, labelPos: { x: 835, y: 135 },
-            zoom: { x: 52, y: 34, scale: 290 },
+            anchor: { x: 570, y: 185 }, labelPos: { x: 835, y: 135 },
+            zoom: { x: 57, y: 32, scale: 300 },
             stdShort: '宽分开腿 · 向前弯尽量靠前座',
             options: [
               { id: 'wide_bend', label: '紧靠靠背，尽可能宽分开腿，身体向前弯尽量靠前座', desc: '为腹部留出空间的同时减少摆动', safe: true, principle: '尽量宽分开双腿可避免大腿挤压腹部，身体向前弯曲靠向前座可减少二次撞击。', ref: '4.5(1),(3)' },
@@ -1281,8 +1281,8 @@
           },
           {
             id: 'legs', num: '4', label: '脚部位置',
-            anchor: { x: 562, y: 505 }, labelPos: { x: 835, y: 460 },
-            zoom: { x: 55, y: 88, scale: 320 },
+            anchor: { x: 485, y: 495 }, labelPos: { x: 835, y: 460 },
+            zoom: { x: 49, y: 88, scale: 310 },
             stdShort: '脚平放地板 · 小腿略向后倾',
             options: [
               { id: 'feet_flat_back', label: '脚平放地板，腿后部稍微向后倾斜', desc: '稳定下肢减少撞击', safe: true, principle: '双脚平放地面并略向后收，能减少小腿前甩撞击前排座椅底部结构。', ref: '4.5(6)' },
@@ -1296,13 +1296,13 @@
         role: 'infant',
         title: '特殊旅客 · 怀抱婴儿（仅腰带）',
         shortTag: '应急程序',
-        image: 'assets/pax_infant_lap.jpg',
+        image: 'assets/pax_infant_lap.jpg?v=fix2',
         intro: '仅带腰带的前向座椅怀抱婴儿标准姿势：婴儿直立面向成人、成人一臂环躯干一臂撑头部、尽可能前倾将头顶牢牢靠在前排椅背上，严禁将婴儿水平横放膝盖上！（低密度座椅够不到前座时同样尽可能前倾并保持双臂保护姿势）',
         parts: [
           {
             id: 'baby_pos', num: '1', label: '婴儿坐姿与朝向',
-            anchor: { x: 522, y: 260 }, labelPos: { x: 165, y: 165 },
-            zoom: { x: 52, y: 47, scale: 350 },
+            anchor: { x: 505, y: 245 }, labelPos: { x: 165, y: 165 },
+            zoom: { x: 51, y: 45, scale: 350 },
             stdShort: '直立坐着（背部垂直）面向成人',
             options: [
               { id: 'upright_facing_adult', label: '婴儿直立坐着（背部处于垂直位置），面向成人', desc: '使婴儿稳妥保持在成人与前排座椅靠背之间的保护空间内', safe: true, principle: '婴儿背部垂直、面向成人直立坐姿，可被成人躯干与前排座椅靠背形成的安全空间稳妥护住。', ref: '怀抱婴儿(A)' },
@@ -1312,8 +1312,8 @@
           },
           {
             id: 'arms', num: '2', label: '双臂环抱与护头',
-            anchor: { x: 548, y: 290 }, labelPos: { x: 835, y: 285 },
-            zoom: { x: 52, y: 50, scale: 330 },
+            anchor: { x: 530, y: 280 }, labelPos: { x: 835, y: 285 },
+            zoom: { x: 52, y: 48, scale: 340 },
             stdShort: '一臂环绕躯干 · 一臂支撑头部',
             options: [
               { id: 'one_torso_one_head', label: '一只手臂环绕婴儿躯干，另一只手臂支撑婴儿头部', desc: '同时固定躯干并托护脆弱头颈', safe: true, principle: '一只手臂环绕躯干防滑脱，另一只手臂专门支撑婴儿头部，在冲击中有效减少婴儿头颈晃动受伤。', ref: '怀抱婴儿(B)' },
@@ -1323,8 +1323,8 @@
           },
           {
             id: 'head', num: '3', label: '成人前倾抵前座',
-            anchor: { x: 578, y: 150 }, labelPos: { x: 835, y: 120 },
-            zoom: { x: 56, y: 27, scale: 320 },
+            anchor: { x: 585, y: 155 }, labelPos: { x: 835, y: 120 },
+            zoom: { x: 57, y: 27, scale: 320 },
             stdShort: '尽可能前倾 · 头顶牢牢靠前座',
             options: [
               { id: 'lean_head_rest', label: '成人尽可能向前倾斜，头顶牢牢靠在前面的座椅靠背上', desc: '离前面座位越近越好，形成婴儿保护空间', safe: true, principle: '成人尽可能前倾并将头顶牢牢抵在前排椅背上，一方面消除自身二次撞击，另一方面把婴儿安全保护在成人与前排椅背之间的空间内。', ref: '怀抱婴儿(C)' },
@@ -1333,8 +1333,8 @@
           },
           {
             id: 'legs', num: '4', label: '腰带与双脚',
-            anchor: { x: 585, y: 502 }, labelPos: { x: 835, y: 460 },
-            zoom: { x: 56, y: 88, scale: 320 },
+            anchor: { x: 495, y: 498 }, labelPos: { x: 835, y: 460 },
+            zoom: { x: 49, y: 88, scale: 310 },
             stdShort: '腰带低位系紧 · 双脚平放向后',
             options: [
               { id: 'feet_back', label: '成人腰带在臀部低位系紧不扭曲，双脚平放地板尽量向后', desc: '稳固重心、防止下肢骨折卡滞', safe: true, principle: '成人低位系紧腰带不扭曲、双脚平放地板尽量向后收，能有效固定下身并保障落地后迅速抱婴儿撤离。', ref: '前向座椅通用要求' },
@@ -1383,10 +1383,10 @@
       'crew:hold_harness': { src: 'assets/err_crew_hold_harness.jpg?v=nohat1', badge: '❌ 禁止握肩带' },
       'crew:hold_ped': { src: 'assets/err_crew_ped.jpg', badge: '❌ 禁止持 PED' },
       'crew_fwd_nobulk:tuck_back': { src: 'assets/err_crew_tuck_back.jpg', badge: '❌ 双脚勾椅下' },
-      'crew_fwd_bulk:push_wall': { src: 'assets/err_crew_push_wall.jpg', badge: '❌ 撑壁易骨折' },
+      'crew_fwd_bulk:push_wall': { src: 'assets/err_crew_push_wall.jpg?v=nohat1', badge: '❌ 撑壁易骨折' },
       'crew_fwd_bulk:step_on_wall': { src: 'assets/err_crew_step_wall.jpg', badge: '❌ 严禁踩舱壁' },
-      'crew_aft:chin_chest_wrong': { src: 'assets/err_crew_aft_chin_chest.jpg', badge: '❌ 后脑离头枕' },
-      'crew_aft:lean_fwd': { src: 'assets/err_crew_aft_lean_fwd.jpg', badge: '❌ 前倾离椅背' },
+      'crew_aft:chin_chest_wrong': { src: 'assets/err_crew_aft_chin_chest.jpg?v=nohat1', badge: '❌ 后脑离头枕' },
+      'crew_aft:lean_fwd': { src: 'assets/err_crew_aft_lean_fwd.jpg?v=nohat1', badge: '❌ 前倾离椅背' },
       'crew_aft:extend_legs': { src: 'assets/err_crew_aft_extend_legs.jpg', badge: '❌ 腿伸直未90°' },
       // 普通旅客（全部 8 张 100% 补齐）
       'pax_std:upright': { src: 'assets/err_pax_upright.jpg', badge: '❌ 直立不弯腰' },
@@ -2195,7 +2195,7 @@
       {
         tag: '乘务员 · 面向机头（有舱壁）',
         q: '一名面向机头方向、前方有舱壁的客舱乘务员，在采取防冲击姿势时将双脚直接踩在舱壁上用力蹬住，这样对吗？',
-        img: 'assets/crew_fwd_bulk.jpg?v=nohat1',
+        img: 'assets/crew_fwd_bulk.jpg?v=fix1',
         options: [
           '正确，双脚踩住舱壁可以更好地抵消前冲惯性',
           '错误，应双脚平放地板并向前直到脚尖碰到舱壁，不要踩到舱壁上',
@@ -2208,7 +2208,7 @@
       {
         tag: '乘务员 · 面向机尾',
         q: '面向机尾方向的乘务员，因为平时飞前向座椅较多，迫降时习惯性地“低头将下颏置于胸部”并紧握肩带。这种做法在冲击瞬间会导致什么后果？',
-        img: 'assets/crew_aft.jpg?v=nohat1',
+        img: 'assets/crew_aft.jpg?v=fix1',
         options: [
           '非常安全，前后向乘务员防冲击动作完全一致',
           '仅手臂动作不对，低头贴胸在后向座椅也是推荐的',
@@ -2221,7 +2221,7 @@
       {
         tag: '旅客禁忌 · 医学工程后果',
         q: '巡舱检查时，你发现一名普通前向旅客把头搁在交叉的前臂上抵住前排椅背。按照规章与医学/工程专家意见，冲击瞬间这最可能导致什么后果？',
-        img: 'assets/pax_std.jpg',
+        img: 'assets/pax_std.jpg?v=fix2',
         options: [
           '可以起到缓冲垫作用，保护额头不受伤',
           '会导致前臂断裂',
@@ -2234,7 +2234,7 @@
       {
         tag: '乘务员通用红线',
         q: '紧急迫降前，乘务员就座准备采取防冲击姿势，手里还拿着 C-EFB 平板以便落地后第一时间核对撤离检查单，是否允许？',
-        img: 'assets/crew_fwd_nobulk.jpg?v=nohat1',
+        img: 'assets/crew_fwd_nobulk.jpg?v=fix1',
         options: [
           '允许，C-EFB 属于工作设备',
           '允许，只要双手抓牢即可',
@@ -2247,7 +2247,7 @@
       {
         tag: '特殊旅客 · 孕妇指导',
         q: '指导孕妇旅客采取防冲击姿势时，以下哪一项操作完全符合 AC-121-FS-131R1 第 4.5 条建议？',
-        img: 'assets/pax_pregnant.jpg',
+        img: 'assets/pax_pregnant.jpg?v=fix2',
         options: [
           '安全带系在腹部以下低处并系紧；尽量宽分开腿向前弯；两手交叠放头后（不交叉手指）',
           '安全带系在腹部上方；双腿并拢直立；十指交叉扣在后脑勺',
@@ -2260,7 +2260,7 @@
       {
         tag: '旅客禁忌 · 颈部与手脚',
         q: '以下哪种普通前向旅客的姿势属于规章 4.3.1(9)-(10) 明确列出的“应当避免 / 不可接受”的高危动作？',
-        img: 'assets/pax_std.jpg',
+        img: 'assets/pax_std.jpg?v=fix2',
         options: [
           '弯腰前倾、下巴紧贴胸部、抱住小腿',
           '双脚平放地板尽量向后收',
@@ -2273,7 +2273,7 @@
       {
         tag: '特殊旅客 · 怀抱婴儿（仅带腰带）',
         q: '在仅带腰带的前向座椅上，怀抱婴儿旅客采取防冲击姿势时，以下哪项操作完全符合应急程序要求？',
-        img: 'assets/pax_infant_lap.jpg',
+        img: 'assets/pax_infant_lap.jpg?v=fix2',
         options: [
           '将婴儿水平横放在成人膝盖上，成人保持直立坐姿',
           '婴儿直立坐着（背部垂直）面向成人；成人一臂环绕婴儿躯干、另一臂支撑婴儿头部；尽可能前倾将头顶牢牢靠在前排座椅靠背上',
@@ -2286,7 +2286,7 @@
       {
         tag: '特殊旅客 · 怀抱婴儿致命禁忌',
         q: '应急程序明确规定：仅带腰带前向座椅上怀抱婴儿时，“不应将婴儿放在成人膝盖上（水平位置）”，最核心的原因是什么？',
-        img: 'assets/pax_infant_lap.jpg',
+        img: 'assets/pax_infant_lap.jpg?v=fix2',
         options: [
           '因为水平抱姿会遮挡旁边旅客看安全须知卡',
           '以免婴儿头部在飞机横向移动过程中撞击扶手或机身壁',
@@ -2299,7 +2299,7 @@
       {
         tag: '特殊旅客 · 残疾人随行人员',
         q: '一名残疾人旅客的随行家属问你：“迫降冲击的时候，我能不能倾斜身体帮他扶住头部和肩膀？”你应该如何指导？',
-        img: 'assets/pax_std.jpg',
+        img: 'assets/pax_std.jpg?v=fix2',
         options: [
           '可以，随行人员应优先用手扶稳残疾人旅客',
           '不可以，随行人员应当采取自己的防冲击姿势，在撤离开始前不因帮助残疾人而改变防冲击姿势',
